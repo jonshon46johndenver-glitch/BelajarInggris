@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero to Mastery: Kurikulum Bahasa Inggris 15 Bab (CEFR A1–C2)</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="bg-depth" aria-hidden="true">
+    <div class="bg-gradient"></div>
+    <div class="bg-orb orb-a" data-depth="0.02"></div>
+    <div class="bg-orb orb-b" data-depth="0.04"></div>
+    <div class="bg-orb orb-c" data-depth="0.03"></div>
+    <div id="svg-stage" class="svg-stage" data-depth="0.05"></div>
+  </div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Bab CEFR">
+      <div class="sidebar-top">
+        <span class="badge-cefr">CEFR A1 – C2</span>
+        <h1 class="app-title">Zero to Mastery</h1>
+        <p class="app-subtitle">Kurikulum Bahasa Inggris 15 Bab</p>
+
+        <div class="progress-card">
+          <div class="progress-meta">
+            <span>Progres Keseluruhan</span>
+            <strong id="global-pct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="global-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div id="cefr-breakdown" class="cefr-grid"></div>
+        </div>
+      </div>
+
+      <nav id="chapter-list" class="chapter-list" aria-label="Daftar 15 Bab"></nav>
+
+      <div class="sidebar-bottom">
+        <button id="btn-reset" type="button" class="btn-danger-outline">Reset Progress</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="top-bar">
+        <div class="top-left">
+          <button id="btn-menu" type="button" class="btn-icon mobile-only" aria-label="Buka Navigasi">☰</button>
+          <div class="title-group">
+            <span id="active-level-pill" class="level-pill">A1 Beginner</span>
+            <h2 id="active-chapter-title" class="chapter-title">Bab 1: English Fundamentals</h2>
+          </div>
+        </div>
+        <div class="top-right">
+          <span id="page-status" class="page-pill">Halaman 1 dari 1</span>
+          <button id="btn-complete" type="button" class="btn-complete">Tandai Bab Selesai</button>
+        </div>
+      </header>
+
+      <section id="stage-card" class="stage-card" aria-live="polite"></section>
+
+      <footer class="pager-bar">
+        <button id="btn-prev" type="button" class="btn-pager">← Halaman Sebelumnya</button>
+        <div id="page-nums" class="page-nums" role="navigation" aria-label="Nomor Halaman"></div>
+        <button id="btn-next" type="button" class="btn-pager btn-primary">Halaman Berikutnya →</button>
+      </footer>
+    </main>
+  </div>
+
+  <div id="reset-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">Konfirmasi Reset Progress</h3>
+      <p>Semua status bab selesai dan jawaban latihan akan dihapus. Lanjutkan?</p>
+      <div class="modal-actions">
+        <button id="btn-cancel-reset" type="button" class="btn-pager">Batal</button>
+        <button id="btn-confirm-reset" type="button" class="btn-danger">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
+:root {
+  --bg-dark: #070d1a;
+  --panel-bg: rgba(15, 23, 42, 0.82);
+  --card-bg: rgba(23, 35, 58, 0.78);
+  --line: rgba(148, 163, 184, 0.22);
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-dim: #94a3b8;
+  --accent: #38bdf8;
+  --accent-deep: #0284c7;
+  --done: #10b981;
+  --warn: #f59e0b;
+  --err: #ef4444;
+  --r-lg: 16px;
+  --r-md: 11px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: clamp(12.5px, 0.98vw, 15px);
+  line-height: 1.52;
+}
+
+.bg-depth {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-gradient {
+  position: absolute;
+  inset: -6%;
+  background: radial-gradient(circle at 18% 18%, #1e293b 0%, #0b1326 52%, #050914 100%);
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.36;
+  transition: transform 0.3s ease-out;
+}
+
+.orb-a { width: 36vw; height: 36vw; top: -10%; left: 16%; background: #0284c7; }
+.orb-b { width: 32vw; height: 32vw; bottom: -12%; right: 8%; background: #4f46e5; }
+.orb-c { width: 24vw; height: 24vw; top: 42%; left: 54%; background: #0d9488; }
+
+.svg-stage {
+  position: absolute;
+  right: 2rem;
+  bottom: 4.5rem;
+  width: clamp(130px, 15vw, 220px);
+  height: clamp(130px, 15vw, 220px);
+  opacity: 0.15;
+  color: var(--accent);
+  transition: transform 0.4s ease;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: clamp(248px, 22vw, 315px) 1fr;
+  width: 100%;
+  height: 100dvh;
+  padding: clamp(0.45rem, 1vw, 0.9rem);
+  gap: clamp(0.45rem, 1vw, 0.9rem);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: clamp(0.6rem, 1vw, 0.95rem);
+  z-index: 5;
+}
+
+.badge-cefr {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent);
+}
+
+.app-title {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1rem, 1.25vw, 1.22rem);
+  line-height: 1.2;
+}
+
+.app-subtitle {
+  margin: 0.1rem 0 0;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.progress-card {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--r-md);
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--line);
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  margin-bottom: 0.25rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--done));
+  transition: width 0.25s ease;
+}
+
+.cefr-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.2rem;
+  margin-top: 0.35rem;
+  font-size: 0.65rem;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+.chapter-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.14rem;
+  margin: 0.4rem 0;
+  overflow: hidden;
+}
+
+.chapter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.22rem 0.48rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: clamp(0.68rem, 0.76vw, 0.78rem);
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chapter-item:hover {
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--text-main);
+}
+
+.chapter-item.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.chapter-item.done .chap-tag {
+  color: var(--done);
+  font-weight: 700;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.45rem, 0.85vw, 0.75rem);
+  height: 100%;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.top-bar, .pager-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--r-lg);
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+}
+
+.top-left, .top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.level-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+.chapter-title {
+  margin: 0.1rem 0 0;
+  font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+  line-height: 1.25;
+}
+
+.page-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent);
+}
+
+.stage-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: clamp(0.75rem, 1.3vw, 1.25rem);
+  border-radius: var(--r-lg);
+  background: var(--card-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.sub-heading {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1rem, 1.3vw, 1.28rem);
+  color: var(--accent);
+  line-height: 1.3;
+}
+
+.sub-concept {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0.65rem;
+}
+
+.panel-box, .pitfall-box {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--r-md);
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid var(--line);
+}
+
+.pitfall-box {
+  background: rgba(120, 53, 15, 0.24);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.panel-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.pitfall-box .panel-label {
+  color: var(--warn);
+}
+
+.rule-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.88em;
+  line-height: 1.5;
+}
+
+.examples-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.55rem;
+}
+
+.example-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.52rem 0.75rem;
+  border-radius: var(--r-md);
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--line);
+}
+
+.ex-en {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #ffffff;
+}
+
+.ex-id {
+  margin: 0.12rem 0 0;
+  font-size: 0.84em;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn-audio {
+  flex-shrink: 0;
+  padding: 0.36rem 0.62rem;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.btn-audio:hover {
+  background: var(--accent);
+  color: #070d1a;
+}
+
+.btn-pager, .btn-complete, .btn-danger-outline, .btn-danger, .btn-icon {
+  padding: 0.42rem 0.82rem;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(30, 41, 59, 0.9);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--accent-deep);
+  border-color: var(--accent);
+}
+
+.btn-complete.done {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: var(--done);
+  color: #6ee7b7;
+}
+
+.btn-danger-outline {
+  width: 100%;
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.btn-danger {
+  background: var(--err);
+  border-color: var(--err);
+}
+
+.page-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.pnum-btn {
+  min-width: 1.85rem;
+  height: 1.85rem;
+  padding: 0 0.4rem;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(15, 23, 42, 0.75);
+  color: var(--text-sub);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.pnum-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #070d1a;
+}
+
+.word-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
+.word-slot {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.78);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.modal-card {
+  width: min(400px, 92vw);
+  padding: 1.25rem;
+  border-radius: var(--r-lg);
+  background: #1e293b;
+  border: 1px solid var(--line);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0.45rem auto 0.45rem 0.45rem;
+    width: 270px;
+    z-index: 30;
+    transform: translateX(-115%);
+    transition: transform 0.25s ease;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .mobile-only {
+    display: inline-flex;
+  }
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+const CHAPTER_PATHS = [
+  // 1: Buku & Pena
+  '<path d="M18 32h38a8 8 0 0 1 8 8v72H26a8 8 0 0 0-8 8V32zm46 8h38v72H64V40zm22 14l26 26-8 8-26-26 8-8z"/>',
+  // 2: Kosakata & Kartu Kata
+  '<rect x="18" y="24" width="44" height="56" rx="6"/><rect x="54" y="42" width="46" height="56" rx="6"/><path d="M26 40h28M26 52h20M62 58h30M62 70h22"/>',
+  // 3: Blok Struktur Tata Bahasa
+  '<rect x="20" y="68" width="26" height="26" rx="4"/><rect x="51" y="68" width="26" height="26" rx="4"/><rect x="82" y="68" width="26" height="26" rx="4"/><rect x="35" y="38" width="58" height="24" rx="4"/>',
+  // 4: Rakit Kalimat & Konektor
+  '<circle cx="30" cy="64" r="12"/><circle cx="64" cy="64" r="12"/><circle cx="98" cy="64" r="12"/><path d="M42 64h10M76 64h10"/>',
+  // 5: Jam & Garis Waktu Tenses
+  '<circle cx="64" cy="64" r="40"/><path d="M64 38v26l18 12"/><path d="M20 112h88"/>',
+  // 6: Balon Percakapan
+  '<path d="M22 30h54a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H42l-14 12V80h-6a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/><path d="M52 54h50a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6h-8v10l-11-10H52"/>',
+  // 7: Timbangan & Modalitas
+  '<path d="M64 22v82M42 104h44M30 44h68M30 44l-12 24h24L30 44zm68 0l-12 24h24L98 44z"/>',
+  // 8: Struktur Klausa Bertingkat
+  '<rect x="18" y="24" width="92" height="22" rx="5"/><rect x="32" y="56" width="76" height="22" rx="5"/><rect x="48" y="88" width="60" height="22" rx="5"/>',
+  // 9: Kompas & Idiom
+  '<circle cx="64" cy="64" r="40"/><polygon points="64,34 74,64 64,94 54,64"/><circle cx="64" cy="64" r="5"/>',
+  // 10: Prisma Tata Bahasa Lanjut
+  '<polygon points="64,20 106,96 22,96"/><path d="M64 20v76M43 58h42"/>',
+  // 11: Spektrum Nuansa & Register
+  '<rect x="20" y="34" width="88" height="16" rx="8"/><rect x="30" y="58" width="68" height="16" rx="8"/><rect x="42" y="82" width="44" height="16" rx="8"/>',
+  // 12: Gelombang Audio & Pelafalan
+  '<path d="M22 64h10l10-24 14 48 14-36 10 24 12-12h14"/>',
+  // 13: Lembaran Naskah & Esai
+  '<path d="M30 18h48l20 20v72H30V18zm48 0v20h20M42 54h44M42 70h44M42 86h28"/>',
+  // 14: Ikon Fonetik & Linguistik
+  '<circle cx="48" cy="54" r="22"/><circle cx="80" cy="68" r="22"/><path d="M26 104h76"/>',
+  // 15: Lencana Penguasaan C1–C2
+  '<polygon points="64,16 78,42 108,46 86,67 91,97 64,83 37,97 42,67 20,46 50,42"/>'
+];
+
+export function getThematicSVG(chapterNumber, pageNumber) {
+  const basePath = CHAPTER_PATHS[(chapterNumber - 1) % CHAPTER_PATHS.length];
+  const angle = ((pageNumber * 29) % 36) - 18;
+  const ringRadius = 46 + ((pageNumber * 3) % 10);
+  return `
+    <svg viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(${angle} 64 64)">
+        <circle cx="64" cy="64" r="${ringRadius}" stroke-dasharray="6 8" opacity="0.55"/>
+        ${basePath}
+      </g>
+    </svg>
+  `;
+}
+import fs from 'node:fs';
+import path from 'node:path';
+
+const RAW_OUTLINE = [
+  {
+    number: 1, title: 'English Fundamentals', shortTitle: 'Fundamentals',
+    levelTag: 'A1', cefrGroup: 'A1', levelLabel: 'A1 Beginner',
+    goal: 'Membangun fondasi bunyi, simbol, angka, waktu, dan ungkapan dasar sehari-hari dengan tepat.',
+    subs: [
+      ['1.1', 'Introduction to English', 'Bahasa Inggris menggunakan urutan Subject-Verb-Object dan ejaan yang tidak selalu fonetik murni seperti bahasa Indonesia. Melatih telinga dan pola kalimat sederhana sejak awal membantu membangun kepekaan bunyi dan struktur alami.', ['Fokus pada bunyi dan pola kalimat dasar sejak awal', 'Bedakan ejaan tertulis dengan bunyi pelafalan', 'Biasakan membaca keras contoh kalimat pendek'], 'Mengira setiap huruf dalam bahasa Inggris selalu dilafalkan sama persis seperti ejaan bahasa Indonesia.', 'English is a global language.', 'Bahasa Inggris adalah bahasa global.', 'We practice speaking every day.', 'Kami berlatih berbicara setiap hari.'],
+      ['1.2', 'English Alphabet (A–Z)', 'Alfabet bahasa Inggris terdiri dari 26 huruf dengan nama bunyi khusus yang sangat penting saat mengeja nama, alamat email, kode, atau kata baru kepada lawan bicara.', ['Vokal utama: A /eɪ/, E /iː/, I /aɪ/, O /oʊ/, U /juː/', 'Huruf penting: H /eɪtʃ/, G /dʒiː/, J /dʒeɪ/, R /ɑːr/, W /ˈdʌb.əl.juː/, Y /waɪ/', 'Gunakan ejaan jelas saat menyebutkan nama atau email'], 'Tertukar antara pelafalan huruf G (/dʒiː/) dan J (/dʒeɪ/), serta E (/iː/) dan I (/aɪ/).', 'Please spell your name for me.', 'Tolong ejakan nama Anda untuk saya.', 'My email starts with G, not J.', 'Email saya diawali huruf G, bukan J.'],
+      ['1.3', 'Vowels and Consonants', 'Huruf terdiri dari 5 vokal (A, E, I, O, U) dan 21 konsonan (dengan Y berperan sebagai konsonan atau vokal sesuai posisi). Pemilihan artikel a atau an ditentukan oleh bunyi awal kata, bukan huruf tulisannya.', ['A + bunyi konsonan awal (a book, a cat)', 'An + bunyi vokal awal (an apple, an umbrella)', 'Uji dengan bunyi ucapan, bukan sekadar huruf'], 'Memilih a atau an berdasarkan huruf tertulis saja, seperti "a hour" (seharusnya "an hour") atau "an university" (seharusnya "a university").', 'She needs an hour to finish.', 'Dia butuh satu jam untuk selesai.', 'He studies at a university.', 'Dia kuliah di sebuah universitas.'],
+      ['1.4', 'Numbers (Cardinal and Ordinal Numbers)', 'Cardinal numbers (one, two, three, ten, twenty, one hundred, one thousand) menyatakan jumlah, sedangkan ordinal numbers (first 1st, second 2nd, third 3rd, fourth 4th, fifth 5th, ninth 9th, twelfth 12th, twentieth 20th, twenty-first 21st) menyatakan urutan, lantai, dan tanggal.', ['Cardinal untuk kuantitas: 1, 2, 3, 10, 20, 100, 1,000', 'Ordinal untuk urutan/tanggal: 1st first, 2nd second, 3rd third, 4th fourth, 5th fifth, 9th ninth, 12th twelfth, 20th twentieth, 21st twenty-first', 'Perhatikan perubahan ejaan pada fifth, ninth, twelfth, twentieth'], 'Memakai bilangan pokok (cardinal) untuk menyatakan urutan atau tanggal, misalnya mengatakan "three floor" alih-alih "third floor".', 'Our office is on the fifth floor.', 'Kantor kami ada di lantai lima.', 'Today is the twenty-first of May.', 'Hari ini tanggal dua puluh satu Mei.'],
+      ['1.5', 'Colors', 'Warna berfungsi sebagai adjective (kata sifat) untuk menjelaskan ciri visual benda. Dalam bahasa Inggris, adjective diletakkan sebelum noun dan tidak berubah bentuk meski bendanya jamak.', ['Warna dasar: red, blue, yellow, green, black, white, orange, purple, pink, brown, grey/gray', 'Nuansa warna: light blue, dark green', 'Urutan: [Warna] + [Kata Benda]'], 'Meletakkan warna setelah kata benda mengikuti pola bahasa Indonesia, seperti "bag black" alih-alih "black bag".', 'She wears a light blue jacket.', 'Dia memakai jaket biru muda.', 'They have two dark brown dogs.', 'Mereka punya dua anjing cokelat tua.'],
+      ['1.6', 'Days, Months, and Dates', 'Nama hari (Monday–Sunday) dan bulan (January–December) selalu diawali huruf kapital. Gunakan preposisi on untuk hari atau tanggal spesifik, dan in untuk bulan, tahun, atau musim.', ['Hari: Monday, Tuesday, Wednesday (/ˈwenz.deɪ/), Thursday, Friday, Saturday, Sunday', 'Bulan: January hingga December', 'On + hari/tanggal | In + bulan/tahun'], 'Salah memilih preposisi waktu atau lupa kapitalisasi nama hari dan bulan dalam tulisan.', 'The meeting is on Wednesday.', 'Rapatnya pada hari Rabu.', 'My birthday is in October.', 'Ulang tahun saya di bulan Oktober.'],
+      ['1.7', 'Telling Time', 'Membaca waktu dapat memakai o’clock untuk jam tepat, past untuk menit lewat (hingga 30 menit), to untuk menit menuju jam berikutnya, quarter (15 menit), half (30 menit), atau baca angka langsung (six thirty), disertai AM dan PM.', ['Jam tepat: Seven o’clock (07.00)', 'Lewat/kurang: quarter past, half past, quarter to', 'AM (00.00–11.59) | PM (12.00–23.59)'], 'Mengatakan "thirty to seven" untuk 06.30 padahal ungkapan alaminya adalah "half past six" atau "six thirty".', 'The train leaves at quarter past eight.', 'Kereta berangkat pukul delapan lewat lima belas.', 'We have dinner at seven thirty PM.', 'Kami makan malam pukul tujuh tiga puluh malam.'],
+      ['1.8', 'Greetings and Farewells', 'Ungkapan sapaan dan perpisahan menyesuaikan waktu hari serta tingkat keakraban dengan lawan bicara.', ['Sapaan waktu: Good morning, Good afternoon, Good evening', 'Sapaan umum/akrab: Hello, Hi, How are you?', 'Perpisahan: Goodbye, See you soon, Good night'], 'Mengucapkan "Good night" saat baru bertemu pada malam hari (seharusnya "Good evening"); "Good night" dipakai saat berpisah atau hendak tidur.', 'Good evening, how is your day?', 'Selamat malam, bagaimana harimu?', 'Good night and sleep well.', 'Selamat malam dan tidur nyenyak.'],
+      ['1.9', 'Self-Introduction', 'Memperkenalkan diri secara alami mengikuti alur logis: sapaan, nama, asal atau domisili, pekerjaan atau studi, lalu minat atau tujuan perkenalan.', ['Mulai dengan sapaan dan nama lengkap/panggilan', 'Sebutkan kota asal/tempat tinggal dan peran/pekerjaan', 'Tutup dengan minat atau kalimat ramah'], 'Memberikan terlalu banyak detail pribadi sekaligus atau terdengar kaku seperti menghafal naskah.', 'Hi, I am Rina and I live in Bandung.', 'Hai, saya Rina dan saya tinggal di Bandung.', 'I work as a teacher and love reading.', 'Saya bekerja sebagai guru dan suka membaca.'],
+      ['1.10', 'Basic Classroom Expressions', 'Ungkapan kelas membantu pelajar aktif bertanya, meminta pengulangan, meminta tempo bicara lebih lambat, menanyakan makna kata, dan menyampaikan kesulitan.', ['Meminta ulang: Could you repeat that, please?', 'Meminta pelan: Please speak a little slower.', 'Menanyakan arti: What does "constraint" mean?'], 'Diam saja ketika tidak memahami instruksi atau kosakata baru di kelas.', 'Sorry, I do not understand this part.', 'Maaf, saya belum paham bagian ini.', 'How do you say this in English?', 'Bagaimana cara mengatakan ini dalam bahasa Inggris?']
+    ]
+  },
+  {
+    number: 2, title: 'Basic Vocabulary', shortTitle: 'Basic Vocab',
+    levelTag: 'A1', cefrGroup: 'A1', levelLabel: 'A1 Beginner',
+    goal: 'Menguasai kosakata harian paling sering dipakai agar mudah memahami dan menyusun kalimat dasar.',
+    subs: [
+      ['2.1', 'Family Members', 'Kosakata anggota keluarga mencakup keluarga inti dan kerabat dekat sehingga memudahkan kita menjelaskan hubungan kekerabatan sehari-hari.', ['Inti: parents, father/dad, mother/mom, son, daughter, sibling, brother, sister, husband, wife', 'Kakek-nenek & cucu: grandparents, grandfather/grandpa, grandmother/grandma, grandson, granddaughter', 'Kerabat lain: uncle, aunt, cousin, nephew, niece'], 'Tertukar antara nephew (keponakan laki-laki) dan niece (keponakan perempuan) atau cousin (sepupu).', 'My aunt and uncle visit us every holiday.', 'Bibi dan paman saya mengunjungi kami setiap liburan.', 'She has two brothers and one sister.', 'Dia punya dua saudara laki-laki dan satu saudara perempuan.'],
+      ['2.2', 'People and Relationships', 'Kosakata relasi sosial membantu menyebutkan peran seseorang dalam pertemanan, lingkungan tinggal, sekolah, pekerjaan, maupun situasi baru.', ['Pertemanan & sekitar: friend, best friend/close friend, neighbor, classmate, roommate', 'Kerja & tamu: colleague/coworker, boss/manager, guest, stranger'], 'Menyebut rekan kerja baru sebagai "friend" padahal konteksnya lebih tepat "colleague" atau "coworker".', 'Our new neighbor is very friendly.', 'Tetangga baru kami sangat ramah.', 'I met my classmate at the library.', 'Saya bertemu teman sekelas saya di perpustakaan.'],
+      ['2.3', 'Body Parts', 'Mengenal nama bagian tubuh penting untuk mendeskripsikan penampilan, gerakan fisik, maupun keluhan kesehatan sederhana.', ['Kepala & wajah: head, hair, face, forehead, eye, eyebrow, ear, nose, cheek, mouth, lip, tooth/teeth, tongue', 'Badan & anggota gerak: neck, shoulder, arm, elbow, hand, finger, chest, stomach/belly, back, leg, knee, ankle, foot/feet, toe'], 'Lupa bentuk jamak tak beraturan seperti tooth menjadi teeth dan foot menjadi feet.', 'My knee hurts after running.', 'Lutut saya sakit setelah berlari.', 'Wash your hands before eating.', 'Cuci tanganmu sebelum makan.'],
+      ['2.4', 'Animals', 'Kosakata hewan terbagi menjadi hewan peliharaan/rumah, hewan ternak, dan hewan liar yang sering muncul dalam cerita, percakapan, dan bacaan dasar.', ['Rumah & ternak: cat, dog, bird, fish, rabbit, hamster, cow, goat, sheep, horse, chicken, duck', 'Liar: lion, tiger, elephant, giraffe, monkey, bear, snake, crocodile, whale, shark'], 'Mengira bentuk jamak sheep adalah sheeps, padahal bentuk tunggal dan jamaknya tetap sheep.', 'We saw an elephant and a giraffe at the zoo.', 'Kami melihat seekor gajah dan seekor jerapah di kebun binatang.', 'A whale lives in the ocean.', 'Paus hidup di lautan.'],
+      ['2.5', 'Food and Drinks', 'Kosakata makanan dan minuman sehari-hari memudahkan pemesanan makanan, berbelanja bahan dapur, serta membicarakan selera makan.', ['Makanan pokok & lauk: rice, fried rice, bread, noodle, egg, meat, beef, chicken, fish, soup, cheese, butter, salt, sugar', 'Minuman: water, mineral water, milk, tea, coffee, juice'], 'Memakai artikel jamak pada benda tak terhitung seperti rice atau bread tanpa satuan takaran.', 'I drink a glass of warm milk every morning.', 'Saya minum segelas susu hangat setiap pagi.', 'Would you like some fried rice?', 'Apakah Anda mau nasi goreng?'],
+      ['2.6', 'Fruits and Vegetables', 'Menguasai nama buah dan sayuran umum membantu saat berbelanja di pasar, memasak, atau menjelaskan pola makan sehat.', ['Buah: apple, banana, orange, mango, pineapple, watermelon, strawberry, grape, papaya, avocado, lemon, coconut', 'Sayur: carrot, potato, tomato, onion, garlic, cabbage, spinach, broccoli, cucumber, chili'], 'Lupa perubahan konsonan + y pada strawberry menjadi strawberries atau grape menjadi grapes.', 'Fresh mangoes are sweet and juicy.', 'Mangga segar itu manis dan berair.', 'We chop garlic and onions for the soup.', 'Kami mencincang bawang putih dan bawang bombai untuk sup.'],
+      ['2.7', 'Clothes and Accessories', 'Kosakata pakaian dan aksesori dipakai untuk menjelaskan apa yang dikenakan seseorang, cuaca, maupun aturan berpakaian.', ['Atasan & bawahan: shirt, T-shirt, blouse, sweater, hoodie, jacket, coat, trousers/pants, jeans, shorts, skirt, dress, uniform', 'Alas kaki & aksesori: shoes, sneakers, sandals, socks, hat, cap, belt, glasses, sunglasses, watch, bag'], 'Menganggap pants, jeans, atau shorts sebagai kata benda tunggal biasa padahal berpasangan (a pair of jeans).', 'He wears a cap and sneakers today.', 'Dia memakai topi dan sepatu kets hari ini.', 'Take a coat because it is cold outside.', 'Ambil mantel karena di luar dingin.'],
+      ['2.8', 'House and Furniture', 'Kosakata ruangan dan perabotan rumah membantu mendeskripsikan bagian rumah, tata letak, serta aktivitas domestik.', ['Ruangan & struktur: living room, dining room, bedroom, kitchen, bathroom, garage, balcony, roof, floor, wall, door, window', 'Perabotan: sofa/couch, armchair, table, coffee table, chair, bed, pillow, blanket, wardrobe/closet, bookshelf, lamp, mirror'], 'Tertukar antara pillow (bantal kepala) dan blanket (selimut), atau wardrobe (lemari pakaian) dan bookshelf (rak buku).', 'The lamp is next to the bed.', 'Lampu itu ada di sebelah tempat tidur.', 'We sit on the sofa in the living room.', 'Kami duduk di sofa di ruang tamu.'],
+      ['2.9', 'School and Classroom', 'Kosakata lingkungan belajar memudahkan komunikasi terkait perlengkapan tulis, tugas, ujian, dan warga sekolah atau kampus.', ['Tempat & orang: school, university/college, classroom, principal, teacher/lecturer, student', 'Peralatan & tugas: whiteboard, marker, desk, chair, book, textbook, notebook, dictionary, pen, pencil, eraser, ruler, backpack, assignment/homework, exam/test'], 'Menggunakan kata "homework" dengan bentuk jamak "homeworks" (homework bersifat uncountable).', 'Please open your notebook and write the date.', 'Silakan buka buku catatanmu dan tulis tanggalnya.', 'She put her dictionary in her backpack.', 'Dia memasukkan kamusnya ke dalam ransel.'],
+      ['2.10', 'Jobs and Professions', 'Mengenal kosakata profesi membantu menjelaskan pekerjaan diri sendiri maupun orang lain dalam perkenalan atau wawancara dasar.', ['Kesehatan, teknik & kreatif: doctor, nurse, dentist, engineer, architect, programmer/software developer, designer, teacher', 'Layanan, lapangan & hukum: chef/cook, waiter/waitress, farmer, fisherman, police officer, firefighter, soldier, driver, pilot, accountant, lawyer, writer, entrepreneur'], 'Menyebut pekerjaan tanpa artikel a/an pada kata benda tunggal (seharusnya "I am an engineer", bukan "I am engineer").', 'My brother is a software developer.', 'Kakak laki-laki saya adalah pengembang perangkat lunak.', 'The pilot prepares the flight.', 'Pilot itu menyiapkan penerbangan.'],
+      ['2.11', 'Places and Buildings', 'Kosakata tempat umum dan fasilitas kota sangat berguna saat menanyakan lokasi, merencanakan perjalanan, atau beraktivitas di luar rumah.', ['Layanan & publik: hospital, clinic, pharmacy, school, library, museum, bank, post office, police station, park', 'Belanja, kuliner & transit: supermarket, market, mall, restaurant, cafe, bakery, hotel, airport, train station, bus stop, harbor/port'], 'Tertukar antara pharmacy/drugstore (apotek) dan bakery (toko roti), atau harbor/port (pelabuhan) dan train station (stasiun kereta).', 'Let us meet at the train station at four.', 'Mari bertemu di stasiun kereta pukul empat.', 'She bought bread at the bakery.', 'Dia membeli roti di toko roti.'],
+      ['2.12', 'Daily Activities', 'Kosakata rutinitas harian menggambarkan rangkaian kegiatan dari bangun tidur hingga tidur kembali menggunakan frasa verba yang lazim.', ['Pagi & siang: wake up, get out of bed, take a shower/bath, brush teeth, get dressed, have/eat breakfast, go to work/school, check emails/messages, have/eat lunch', 'Sore & malam: take a nap, study/work, exercise/work out, cook dinner, have/eat dinner, relax/watch TV, go to sleep/bed'], 'Mengatakan "open teeth" untuk menyikat gigi; ungkapan yang tepat adalah "brush my teeth".', 'I wake up at five and take a shower.', 'Saya bangun pukul lima dan mandi.', 'They have dinner together at seven.', 'Mereka makan malam bersama pukul tujuh.'],
+      ['2.13', 'Hobbies and Interests', 'Kosakata hobi dan minat membantu membahas waktu luang, keterampilan, dan aktivitas yang disukai dalam percakapan santai.', ['Seni & media: reading, writing, drawing/sketching, painting, photography, listening to music, singing, playing guitar/piano, gaming, watching movies/series', 'Aktivitas luar & rumah: cooking/baking, gardening, cycling, swimming, running/jogging, hiking, traveling, fishing'], 'Lupa memakai gerund (-ing) setelah kata kerja seperti enjoy atau preposisi dalam membicarakan hobi.', 'He enjoys photography and hiking.', 'Dia menikmati fotografi dan mendaki gunung.', 'We go cycling on Sunday mornings.', 'Kami bersepeda pada Minggu pagi.'],
+      ['2.14', 'Adjectives for Beginners', 'Pasangan kata sifat dasar membantu membandingkan ukuran, suhu, kecepatan, tingkat kesulitan, emosi, kondisi, dan usia secara jelas.', ['Ukuran & dimensi: big/large vs small/little, tall vs short, long vs short', 'Kondisi & rasa: hot vs cold, warm vs cool, fast/quick vs slow, easy vs difficult/hard, happy vs sad, tired vs fresh/energetic, clean vs dirty, expensive vs cheap, new vs old, young vs old, rich vs poor, strong vs weak'], 'Memakai "tall" untuk benda mendatar seperti jalan, sungai, atau rambut; gunakan "long" untuk panjang mendatar dan "tall" untuk tinggi berdiri.', 'The river is very long, and that tower is tall.', 'Sungai itu sangat panjang, dan menara itu tinggi.', 'This bag is cheap, not expensive.', 'Tas ini murah, tidak mahal.']
+    ]
+  },
+  {
+    number: 3, title: 'Basic English Grammar', shortTitle: 'Basic Grammar',
+    levelTag: 'A1', cefrGroup: 'A1', levelLabel: 'A1 Beginner',
+    goal: 'Memahami fungsi kelas kata dan pola dasar tata bahasa agar kalimat terbentuk logis dan gramatikal.',
+    subs: [
+      ['3.1', 'Parts of Speech', 'Bahasa Inggris mengklasifikasikan kata ke dalam 8 kelas kata utama berdasarkan fungsi gramatikalnya di dalam kalimat: Noun, Pronoun, Verb, Adjective, Adverb, Preposition, Conjunction, dan Interjection.', ['Noun (benda), Pronoun (ganti), Verb (kerja), Adjective (sifat)', 'Adverb (keterangan), Preposition (depan), Conjunction (hubung), Interjection (seru)', 'Satu kata bisa berbeda kelas sesuai konteks kalimat'], 'Menghafal arti satu kata saja tanpa melihat fungsinya sebagai verb atau noun dalam kalimat.', 'Quickly, she closed the heavy door.', 'Dengan cepat, dia menutup pintu yang berat itu.', 'Oh! I forgot my keys on the table.', 'Oh! Saya lupa kunci saya di atas meja.'],
+      ['3.2', 'Nouns', 'Noun menamai orang, tempat, benda, atau gagasan. Dibedakan menjadi common vs proper noun serta concrete vs abstract noun.', ['Common vs Proper: city vs Jakarta (proper selalu kapital)', 'Concrete vs Abstract: book vs happiness', 'Nama hari, bulan, bahasa, dan kebangsaan selalu kapital'], 'Menulis nama hari, bulan, atau bahasa dengan huruf kecil, seperti "english" atau "monday".', 'Indonesian students study English at school.', 'Siswa Indonesia belajar bahasa Inggris di sekolah.', 'Honesty builds trust in every team.', 'Kejujuran membangun kepercayaan di setiap tim.'],
+      ['3.3', 'Pronouns', 'Pronoun menggantikan noun agar tidak terjadi pengulangan kata. Subject pronoun berperan sebagai pelaku/subjek, sedangkan object pronoun menerima tindakan.', ['Subject: I, you, we, they, he, she, it', 'Object: me, you, us, them, him, her, it', 'Gunakan object pronoun setelah verb atau preposition'], 'Memakai subject pronoun di posisi objek, seperti "She called I" alih-alih "She called me".', 'They invited us to the meeting.', 'Mereka mengundang kami ke rapat.', 'Please give the book to her.', 'Tolong berikan buku itu kepadanya.'],
+      ['3.4', 'Verbs', 'Verb menyatakan tindakan atau keadaan. Action verbs menunjukkan aktivitas fisik/mental dinamis, sedangkan stative verbs menyatakan keadaan, emosi, kepemilikan, atau persepsi.', ['Action verbs: run, write, build, cook, study', 'Stative verbs: know, believe, love, want, need, own, seem', 'Stative verbs umumnya tidak dipakai dalam bentuk -ing'], 'Menggunakan stative verb seperti "know" atau "belong" dalam bentuk continuous yang tidak lazim.', 'I know the answer to this question.', 'Saya tahu jawaban untuk pertanyaan ini.', 'The team finishes the project on time.', 'Tim menyelesaikan proyek tepat waktu.'],
+      ['3.5', 'Adjectives', 'Adjective menerangkan noun atau pronoun. Posisinya bisa sebelum noun (attributive) atau setelah linking verb/to be (predicative) dan bentuknya tetap.', ['Attributive: [Adjective] + [Noun] (a smart student)', 'Predicative: [Subject] + [be/linking verb] + [Adjective] (She is smart)', 'Adjective tidak pernah ditambah -s untuk jamak'], 'Menambahkan akhiran -s pada adjective saat kata bendanya jamak, seperti "red-s apples".', 'Those apples are sweet and fresh.', 'Apel-apel itu manis dan segar.', 'We live in a quiet neighborhood.', 'Kami tinggal di lingkungan yang tenang.'],
+      ['3.6', 'Adverbs', 'Adverb menerangkan verb, adjective, atau adverb lain (cara, waktu, tempat, frekuensi). Banyak dibentuk dari adjective + -ly, namun ada bentuk tak beraturan atau tetap.', ['Adjective + -ly: slow -> slowly, careful -> carefully', 'Irregular/Tetap: good -> well; fast, hard, late tetap sama', 'Letakkan adverb cara setelah objek atau di akhir klausa'], 'Mengatakan "She sings good" padahal adverb dari good adalah well ("She sings well").', 'He speaks English very clearly.', 'Dia berbicara bahasa Inggris dengan sangat jelas.', 'They work hard every weekday.', 'Mereka bekerja keras setiap hari kerja.'],
+      ['3.7', 'Articles (A, An, The)', 'Artikel a dan an (indefinite) dipakai untuk singular countable noun yang belum spesifik berdasarkan bunyi awal; the (definite) dipakai untuk hal spesifik, sudah disebut, atau unik.', ['a/an: benda tunggal tak spesifik sesuai bunyi awal', 'the: benda spesifik/jelas/unik (the sun, the book on the desk)', 'Tidak memakai a/an di depan plural umum atau uncountable umum'], 'Memakai "the" untuk generalisasi benda jamak secara umum, seperti "The dogs are loyal" saat membahas anjing secara umum.', 'I saw a bird; the bird was blue.', 'Saya melihat seekor burung; burung itu berwarna biru.', 'The sun rises in the east.', 'Matahari terbit di timur.'],
+      ['3.8', 'Singular and Plural Nouns', 'Countable noun memiliki bentuk singular (satu) dan plural (lebih dari satu) dengan pola akhiran tertentu serta bentuk tak beraturan (irregular).', ['-s / -es (setelah -s, -x, -z, -ch, -sh, -o tertentu)', 'Konsonan + y -> -ies; vokal + y -> -ys; -f/-fe -> -ves/-s', 'Irregular: man->men, woman->women, child->children, tooth->teeth, foot->feet, mouse->mice, person->people'], 'Menambahkan -s pada kata jamak tak beraturan seperti "childrens" atau "peoples" (dalam arti orang).', 'Three children are playing in the yard.', 'Tiga anak sedang bermain di halaman.', 'We bought fresh tomatoes and knives.', 'Kami membeli tomat segar dan pisau.'],
+      ['3.9', 'Subject and Object', 'Subject adalah pelaku atau topik utama kalimat. Direct object menerima aksi langsung dari verb, sedangkan indirect object menunjukkan penerima manfaat/tujuan aksi.', ['Subject + Verb + Direct Object', 'Subject + Verb + Indirect Object + Direct Object', 'Atau: Subject + Verb + Direct Object + to/for + Indirect Object'], 'Menukar urutan objek tanpa preposisi yang tepat saat menempatkan direct object di depan indirect object.', 'The manager sent the client an email.', 'Manajer mengirim klien itu sebuah email.', 'David reads his little sister a story.', 'David membacakan adiknya sebuah cerita.'],
+      ['3.10', 'To Be (Am, Is, Are)', 'Bentuk to be pada masa kini menyesuaikan subjek (I -> am, he/she/it -> is, you/we/they -> are) untuk menyatakan identitas, profesi, usia, sifat, dan lokasi.', ['I am | He/She/It is | You/We/They are', 'Negatif: am not, is not (isn’t), are not (aren’t)', 'Tanya: Am/Is/Are + Subject + ...?'], 'Menggabungkan "to be" langsung dengan verb dasar (V1) pada kalimat aktif, seperti "I am go to school".', 'She is an architect from Surabaya.', 'Dia adalah seorang arsitek dari Surabaya.', 'Are you ready for the class?', 'Apakah kamu siap untuk kelas ini?'],
+      ['3.11', 'Demonstratives (This, That, These, Those)', 'Demonstratives menunjukkan posisi relatif terhadap pembicara (dekat vs jauh) serta jumlah (tunggal vs jamak), baik sebagai determiner maupun pronoun.', ['Dekat: this (tunggal), these (jamak)', 'Jauh: that (tunggal), those (jamak)', 'Sesuaikan dengan jumlah kata benda yang ditunjuk'], 'Memakai "this" untuk benda jamak atau "these" untuk benda tunggal.', 'This book is mine, and those are yours.', 'Buku ini milik saya, dan yang jauh itu milikmu.', 'These chairs are comfortable.', 'Kursi-kursi ini nyaman.'],
+      ['3.12', 'Possessive Adjectives', 'Possessive adjectives (my, your, his, her, its, our, their) selalu berdiri di depan noun untuk menunjukkan kepemilikan atau relasi.', ['my, your, his, her, its, our, their + [Noun]', 'its (kepemilikan) berbeda dengan it’s (it is / it has)', 'Selalu diikuti kata benda'], 'Menulis "it’s" (ada apostrof) untuk makna kepemilikan benda, seperti "The cat hurt it’s paw" (seharusnya "its paw").', 'Our team finished its report early.', 'Tim kami menyelesaikan laporannya lebih awal.', 'Her presentation was clear and concise.', 'Presentasinya jelas dan ringkas.'],
+      ['3.13', 'There Is and There Are', 'Struktur "there is" dan "there are" digunakan untuk menyatakan keberadaan ("ada") suatu benda atau orang di suatu tempat/waktu.', ['There is + singular noun / uncountable noun', 'There are + plural countable noun', 'Bentuk tanya: Is there...? / Are there...?'], 'Memilih "there is" atau "there are" berdasarkan kata setelah "there", bukan kata setelah "is/are" (seharusnya "There are many books on the desk").', 'There is a cup of tea on the table.', 'Ada secangkir teh di atas meja.', 'There are several parks in this city.', 'Ada beberapa taman di kota ini.'],
+      ['3.14', 'Basic Prepositions', 'Preposition menghubungkan noun/pronoun dengan bagian kalimat lain untuk menunjukkan lokasi, arah, atau waktu.', ['Tempat: in, on, at, under, above/over, next to/beside, behind, in front of, between', 'Waktu dasar: at (jam spesifik), on (hari/tanggal), in (bulan/tahun/periode)', 'Pahami relasi ruang visual tiap preposisi'], 'Tertukar antara "in" (di dalam/ruang tertutup/bulan/tahun), "on" (di permukaan/hari/tanggal), dan "at" (titik lokasi/jam).', 'The keys are under the newspaper.', 'Kunci-kunci itu ada di bawah koran.', 'We meet at noon on Friday.', 'Kami bertemu saat tengah hari pada hari Jumat.'],
+      ['3.15', 'Basic Sentence Structure (S + V + O)', 'Susunan kalimat dasar bahasa Inggris adalah Subject + Verb + Object, yang dapat diperluas dengan keterangan cara, tempat, dan waktu secara runtut.', ['Inti: Subject + Verb + Object', 'Perluasan: S + V + O + Manner + Place + Time', 'Hindari meletakkan objek di akhir setelah keterangan waktu tanpa pola jelas'], 'Menerjemahkan urutan bahasa Indonesia secara kaku sehingga verb atau objek tertukar posisinya.', 'Nadia reads a novel in her room at night.', 'Nadia membaca novel di kamarnya pada malam hari.', 'We drink coffee every morning.', 'Kami minum kopi setiap pagi.']
+    ]
+  },
+  {
+    number: 4, title: 'Basic Sentence Construction', shortTitle: 'Sentence Const.',
+    levelTag: 'A2', cefrGroup: 'A2', levelLabel: 'A2 Elementary',
+    goal: 'Menyusun berbagai jenis kalimat dan kaidah kesesuaian tata bahasa secara akurat dalam konteks sehari-hari.',
+    subs: [
+      ['4.1', 'Positive Sentences', 'Kalimat positif (afirmatif) menyatakan fakta, tindakan, atau keadaan dengan pola Subject + Verb beserta pelengkap atau objek yang sesuai.', ['Pola: Subject + Verb (+ Object / Complement / Adverb)', 'Pastikan bentuk verb selaras dengan subjek dan waktu', 'Gunakan susunan kalimat yang lugas'], 'Menghilangkan subject atau menggabungkan dua klausa positif tanpa penghubung yang tepat.', 'The students listen carefully to the explanation.', 'Para siswa mendengarkan penjelasan dengan saksama.', 'Tom lives near the central park.', 'Tom tinggal di dekat taman kota.'],
+      ['4.2', 'Negative Sentences', 'Kalimat negatif dibentuk dengan menambahkan "not" setelah to be atau modal, atau memakai "do not (don’t) / does not (doesn’t) + V1" pada Simple Present.', ['To be / Modal + not (is not, cannot)', 'Simple Present: Subject + do/does + not + V1', 'Setelah doesn’t/don’t, verb kembali ke bentuk dasar (V1)'], 'Menambahkan -s/-es pada verb setelah doesn’t, seperti "He doesn’t likes coffee" (seharusnya "He doesn’t like coffee").', 'She does not drink soda.', 'Dia tidak minum minuman bersoda.', 'We do not have class on Sunday.', 'Kami tidak ada kelas pada hari Minggu.'],
+      ['4.3', 'Interrogative Sentences', 'Kalimat tanya dibentuk dengan menempatkan auxiliary verb atau to be di depan subjek.', ['To be / Auxiliary + Subject + Main Verb/Complement + ?', 'Simple Present: Do/Does + Subject + V1 + ?', 'Akhiri dengan tanda tanya (?)'], 'Membiarkan susunan pernyataan tanpa pembalikan to be/auxiliary saat bertanya secara baku.', 'Is the meeting room available now?', 'Apakah ruang rapat tersedia sekarang?', 'Do you commute by train?', 'Apakah kamu berangkat kerja naik kereta?'],
+      ['4.4', 'WH-Questions', 'WH-Questions menggunakan kata tanya (What, Where, When, Who, Whose, Why, Which, How, termasuk How many, How much, How often, How old) untuk menggali informasi spesifik.', ['WH-word + Auxiliary/To be + Subject + (V1/Complement) + ?', 'Jika WH-word menjadi subjek (Who/What), urutan langsung: WH + Verb + ...', 'Sesuaikan kata tanya dengan jenis informasi yang dicari'], 'Salah memilih kata tanya seperti memakai "How many" untuk benda uncountable atau lupa auxiliary setelah WH-word.', 'Where do you buy fresh vegetables?', 'Di mana kamu membeli sayuran segar?', 'How often do you exercise?', 'Seberapa sering kamu berolahraga?'],
+      ['4.5', 'Yes/No Questions', 'Yes/No Questions meminta konfirmasi ya atau tidak dan dijawab singkat memakai auxiliary atau to be yang sesuai dengan pertanyaan.', ['Auxiliary/To be + Subject + ...?', 'Short answer positif: Yes, + Pronoun + aux/be', 'Short answer negatif: No, + Pronoun + aux/be + not'], 'Menjawab pertanyaan "Do you...?" dengan "Yes, I am" alih-alih "Yes, I do".', 'Can you speak Japanese? — No, I can’t.', 'Bisakah kamu berbahasa Jepang? — Tidak, saya tidak bisa.', 'Are they coming today? — Yes, they are.', 'Apakah mereka datang hari ini? — Ya, mereka datang.'],
+      ['4.6', 'Imperative Sentences', 'Imperative sentences digunakan untuk memberi perintah, instruksi, saran, atau larangan ("Don’t + V1") dengan subjek implisit "you".', ['Positif: V1 + Object/Complement (Close the window.)', 'Larangan: Don’t + V1 + ... (Don’t touch that.)', 'Tambahkan "please" untuk nuansa lebih sopan'], 'Menambahkan subjek "you" di depan perintah biasa atau memakai V-ing sebagai kalimat perintah utama.', 'Please turn off the lights before leaving.', 'Tolong matikan lampu sebelum pergi.', 'Don’t forget to bring your ID card.', 'Jangan lupa membawa kartu identitasmu.'],
+      ['4.7', 'Subject-Verb Agreement', 'Subject-verb agreement menuntut keselarasan jumlah antara subjek dan verb, terutama pada Simple Present orang ketiga tunggal (-s/-es), termasuk saat ada frasa di antara subjek dan verb.', ['Subjek tunggal (he/she/it/singular noun) + V-s/-es', 'Subjek jamak (we/they/plural noun) + V1', 'Fokus pada inti subjek, bukan kata benda pada frasa perantara'], 'Terpengaruh kata jamak dekat verb, seperti "The box of apples are heavy" (inti subjeknya "The box", sehingga memakai "is").', 'The basket of oranges is on the counter.', 'Keranjang berisi jeruk itu ada di meja konter.', 'Both sisters play the violin.', 'Kedua saudara perempuan itu bermain biola.'],
+      ['4.8', 'Possessive Nouns', 'Kepemilikan pada noun ditandai dengan apostrof + s (\'s) pada tunggal dan plural tak beraturan, apostrof (\') pada plural berakhiran -s, serta "of" untuk banyak benda mati.', ['Tunggal / irregular plural + \'s (the child’s toy, men’s wear)', 'Plural berakhiran -s + \' (the students’ lounge)', 'Benda mati/abstrak sering memakai frasa "of" (the roof of the house)'], 'Menempatkan tanda apostrof pada tempat yang salah atau memakai \'s secara kaku pada semua benda mati.', 'This is my brother’s laptop.', 'Ini adalah laptop kakak laki-laki saya.', 'The teachers’ room is upstairs.', 'Ruang guru ada di lantai atas.'],
+      ['4.9', 'Countable and Uncountable Nouns', 'Countable nouns dapat dihitung satuan dan punya bentuk tunggal/jamak; uncountable nouns (water, milk, rice, sugar, bread, money, information, advice, news, furniture, luggage, homework) selalu tunggal dan memakai satuan takaran jika dihitung.', ['Countable: one car, two cars, many books', 'Uncountable: much water, some advice, a piece of information', 'Gunakan satuan (a glass of, a piece of) untuk menghitung uncountable'], 'Menjamakkan kata uncountable seperti "informations", "advices", atau "furnitures".', 'She gave me helpful advice.', 'Dia memberi saya saran yang bermanfaat.', 'We need two bottles of mineral water.', 'Kami butuh dua botol air mineral.'],
+      ['4.10', 'Quantifiers (Some, Any, Much, Many)', 'Quantifiers menunjukkan jumlah: "some" umum pada kalimat positif dan tawaran/permintaan sopan; "any" pada negatif, tanya umum, atau makna "mana saja"; "many" untuk plural countable; "much" untuk uncountable.', ['Some: positif & tawaran/permintaan sopan', 'Any: negatif, pertanyaan umum, atau "mana saja"', 'Many + plural countable | Much + uncountable'], 'Memakai "much" untuk benda terhitung jamak seperti "much friends" (seharusnya "many friends").', 'Do you have any questions for me?', 'Apakah kamu punya pertanyaan untuk saya?', 'There isn’t much time left.', 'Tidak ada banyak waktu tersisa.'],
+      ['4.11', 'Conjunctions (And, But, Or, Because)', 'Conjunction menghubungkan kata, frasa, atau klausa: "and" menambah informasi, "but" menunjukkan kontras, "or" menunjukkan pilihan, dan "because" menyatakan sebab atau alasan.', ['And: penambahan | But: pertentangan', 'Or: pilihan | Because: alasan/sebab', 'Hubungkan unsur yang logis dan sepadan'], 'Menghubungkan dua gagasan bertentangan dengan "and" atau memakai "because" tanpa klausa yang lengkap.', 'I wanted to walk, but it started raining.', 'Saya ingin berjalan kaki, tetapi hujan mulai turun.', 'He stayed home because he felt tired.', 'Dia tinggal di rumah karena merasa lelah.'],
+      ['4.12', 'Word Order', 'Urutan kata dalam bahasa Inggris mengikuti pola baku: adjective sebelum noun dengan urutan lazim (opini, ukuran, usia, warna, asal, bahan) dan adverbial akhir (Manner -> Place -> Time).', ['Adjective: Opini -> Ukuran -> Usia -> Warna -> Asal -> Bahan + Noun', 'Adverbial akhir: Cara (Manner) -> Tempat (Place) -> Waktu (Time)', 'Jaga keterurutan agar kalimat mudah dipahami'], 'Mengacak urutan adjective atau menaruh keterangan waktu mendahului tempat dan cara secara tidak wajar.', 'She bought a lovely small wooden box.', 'Dia membeli sebuah kotak kayu kecil yang cantik.', 'They worked quietly in the library yesterday.', 'Mereka bekerja dengan tenang di perpustakaan kemarin.'],
+      ['4.13', 'Basic Sentence Patterns', 'Pola kalimat dasar meliputi S+V (intransitif), S+V+O (transitif berobjek), S+V+Adjective (pelengkap sifat), dan S+V+Adverbial (keterangan).', ['S + V (The baby sleeps.)', 'S + V + O (He reads books.)', 'S + V + Adj (The soup tastes good.) | S + V + Adv (We arrive early.)'], 'Memaksakan objek setelah verb intransitif tanpa preposisi yang sesuai.', 'The meeting starts at nine.', 'Rapat dimulai pukul sembilan.', 'The coffee smells wonderful.', 'Kopi itu beraroma harum sekali.']
+    ]
+  },
+  {
+    number: 5, title: 'Basic English Tenses', shortTitle: 'Basic Tenses',
+    levelTag: 'A2', cefrGroup: 'A2', levelLabel: 'A2 Elementary',
+    goal: 'Memahami kerangka waktu dalam bahasa Inggris dan memilih bentuk kata kerja yang tepat untuk masa kini, lampau, dan masa depan.',
+    subs: [
+      ['5.1', 'Introduction to Tenses', 'Tense memadukan WAKTU (Present, Past, Future) dan ASPEK (seperti Simple untuk fakta/rutinitas dan Continuous untuk aksi yang sedang berlangsung).', ['Waktu: Present, Past, Future', 'Aspek: Simple, Continuous, Perfect, Perfect Continuous', 'Pemilihan tense mencerminkan sudut pandang waktu pembicara'], 'Menganggap tense hanya sekadar penanda waktu tanpa memperhatikan aspek berlangsung atau selesainya aksi.', 'I read every evening. (Present Simple)', 'Saya membaca setiap malam.', 'I am reading right now. (Present Continuous)', 'Saya sedang membaca sekarang.'],
+      ['5.2', 'Verb 1, Verb 2, and Verb 3', 'Bentuk kata kerja terdiri atas V1 (base form untuk present/dasar/infinitif), V2 (past simple untuk kalimat positif lampau), dan V3 (past participle untuk perfect dan passive voice).', ['V1: go, eat, write, work', 'V2: went, ate, wrote, worked', 'V3: gone, eaten, written, worked'], 'Menukar V2 dan V3 pada kalimat perfect atau passive voice.', 'She wrote a letter yesterday. (V2)', 'Dia menulis sepucuk surat kemarin.', 'The letter was written in English. (V3)', 'Surat itu ditulis dalam bahasa Inggris.'],
+      ['5.3', 'Regular and Irregular Verbs', 'Regular verbs membentuk V2 dan V3 dengan menambahkan -ed/-d/-ied, sedangkan irregular verbs mengalami perubahan pola khusus (come-came-come, buy-bought-bought, take-took-taken, see-saw-seen, drink-drank-drunk, read-read-read).', ['Regular: play -> played -> played; study -> studied -> studied', 'Irregular berpola khusus: buy-bought-bought, take-took-taken, see-saw-seen, drink-drank-drunk, come-came-come, read-read-read', 'Periksa kamus untuk bentuk irregular'], 'Menerapkan akhiran -ed pada irregular verbs seperti "goed" atau "buyed".', 'We bought fresh fruit at the market.', 'Kami membeli buah segar di pasar.', 'She drank two glasses of water.', 'Dia minum dua gelas air.'],
+      ['5.4', 'Simple Present Tense', 'Simple Present digunakan untuk kebiasaan/rutinitas, fakta umum/kebenaran ilmiah, dan jadwal tetap.', ['(+): S + V1(-s/-es)', '(-): S + do/does + not + V1', '(?): Do/Does + S + V1 + ?'], 'Lupa menambahkan -s/-es pada subjek tunggal orang ketiga di kalimat positif.', 'Water boils at one hundred degrees Celsius.', 'Air mendidih pada suhu seratus derajat Celsius.', 'Does he take the bus to work?', 'Apakah dia naik bus ke tempat kerja?'],
+      ['5.5', 'Present Continuous Tense', 'Present Continuous menyatakan tindakan yang sedang berlangsung saat ini, aktivitas sementara di sekitar masa kini, atau situasi yang berubah.', ['(+): S + am/is/are + V-ing', '(-): S + am/is/are + not + V-ing', '(?): Am/Is/Are + S + V-ing + ?'], 'Memakai Present Continuous pada stative verb seperti "I am knowing" atau "She is wanting".', 'They are preparing the slides right now.', 'Mereka sedang menyiapkan slide sekarang.', 'I am staying with my cousin this week.', 'Saya tinggal bersama sepupu saya minggu ini.'],
+      ['5.6', 'Simple Past Tense', 'Simple Past menyatakan peristiwa yang mulai dan selesai sepenuhnya pada waktu lampau yang sudah jelas atau tersirat.', ['(+): S + V2 / was/were', '(-): S + didn’t + V1', '(?): Did + S + V1 + ?'], 'Tetap memakai V2 setelah "did" atau "didn’t", seperti "Did you went?" (seharusnya "Did you go?").', 'We visited the museum last month.', 'Kami mengunjungi museum bulan lalu.', 'He didn’t attend the morning session.', 'Dia tidak menghadiri sesi pagi.'],
+      ['5.7', 'Past Continuous Tense', 'Past Continuous menyatakan kejadian yang sedang berlangsung pada titik waktu lampau, dua aksi paralel di masa lalu, atau aksi latar yang terpotong kejadian lain (Simple Past).', ['(+): S + was/were + V-ing', '(-): S + was/were + not + V-ing', '(?): Was/Were + S + V-ing + ?'], 'Memakai Past Continuous untuk dua kejadian singkat berurutan yang sudah selesai.', 'I was studying when the power went out.', 'Saya sedang belajar ketika listrik padam.', 'While she was cooking, he was reading.', 'Sementara dia memasak, dia (laki-laki) sedang membaca.'],
+      ['5.8', 'Simple Future Tense (Will)', 'Simple Future dengan "will" dipakai untuk keputusan spontan saat berbicara, janji, tawaran bantuan, atau prediksi umum.', ['(+): S + will + V1', '(-): S + will not (won’t) + V1', '(?): Will + S + V1 + ?'], 'Memakai "will" untuk rencana yang sudah lama diputuskan sebelum percakapan dimulai.', 'I will help you carry those boxes.', 'Saya akan membantumu membawa kotak-kotak itu.', 'Will you send me the file later?', 'Apakah kamu akan mengirimkan file itu nanti?'],
+      ['5.9', 'Be Going To', '"Be going to" dipakai untuk rencana atau niat yang sudah diputuskan sebelum berbicara, serta prediksi yang didukung bukti nyata saat ini.', ['(+): S + am/is/are + going to + V1', '(-): S + am/is/are + not + going to + V1', '(?): Am/Is/Are + S + going to + V1 + ?'], 'Menghilangkan "to be" sebelum "going to", seperti "I going to visit".', 'We are going to launch the app next month.', 'Kami akan meluncurkan aplikasi itu bulan depan.', 'Look at those dark clouds; it is going to rain.', 'Lihat awan gelap itu; hari akan hujan.'],
+      ['5.10', 'Present Continuous for Future', 'Present Continuous dapat menyatakan rencana masa depan dekat yang sudah pasti, terjadwal, atau disepakati dengan pihak lain.', ['S + am/is/are + V-ing + [keterangan waktu masa depan]', 'Sering dipakai untuk janji temu, perjalanan, atau jadwal tetap', 'Menekankan pengaturan yang sudah ada'], 'Memakai bentuk ini untuk angan-angan jauh yang belum direncanakan sama sekali.', 'I am meeting the client at ten tomorrow.', 'Saya bertemu klien pukul sepuluh besok.', 'They are flying to Bali on Friday.', 'Mereka terbang ke Bali pada hari Jumat.'],
+      ['5.11', 'Time Expressions', 'Penanda waktu (time expressions) membantu mengunci konteks waktu pada kalimat: rutinitas (always, every day), sedang terjadi (now, right now), lampau selesai (yesterday, last week, ago), dan masa depan (tomorrow, next week).', ['Present rutin: always, usually, every day', 'Present sedang berlangsung: now, at the moment, today', 'Past: yesterday, ago, last night | Future: tomorrow, soon, next year'], 'Memadukan penanda waktu lampau pasti seperti "yesterday" dengan Present Perfect.', 'She finished the task two days ago.', 'Dia menyelesaikan tugas itu dua hari yang lalu.', 'We have a team sync tomorrow morning.', 'Kami ada diskusi tim besok pagi.'],
+      ['5.12', 'Comparison of Basic Tenses', 'Membandingkan Simple Present, Present Continuous, Simple Past, Past Continuous, dan Future secara berdampingan memperjelas perbedaan fungsi waktu dan aspeknya.', ['Present Simple: rutinitas/fakta | Present Continuous: sedang terjadi', 'Past Simple: selesai di masa lalu | Past Continuous: sedang terjadi di masa lalu', 'Future (will / be going to): keputusan spontan / rencana / prediksi'], 'Mencampuradukkan kebiasaan sekarang dengan kejadian spesifik yang sudah berlalu.', 'I work from home on Mondays, and I am working from home now.', 'Saya bekerja dari rumah pada hari Senin, dan saya sedang bekerja dari rumah sekarang.', 'Yesterday I walked home when it started to rain.', 'Kemarin saya berjalan pulang ketika hujan mulai turun.']
+    ]
+  },
+  {
+    number: 6, title: 'Basic Communication', shortTitle: 'Basic Comm.',
+    levelTag: 'A2', cefrGroup: 'A2', levelLabel: 'A2 Elementary',
+    goal: 'Menerapkan kosakata, tata bahasa, dan tenses dasar ke dalam percakapan sehari-hari yang wajar, sopan, dan fungsional.',
+    subs: [
+      ['6.1', 'Introducing Yourself and Others', 'Memperkenalkan diri dan orang lain secara wajar melibatkan sapaan, nama, peran singkat, dan respons ramah yang sesuai situasi.', ['Diri sendiri: Hi, I’m... / Nice to meet you.', 'Orang lain: This is..., he/she works at...', 'Respons: Great to meet you too.'], 'Memberikan terlalu banyak detail yang tidak relevan pada perkenalan pertama.', 'Hi, this is Maya. She is our new designer.', 'Hai, ini Maya. Dia desainer baru kami.', 'Nice to meet you, Maya.', 'Senang bertemu denganmu, Maya.'],
+      ['6.2', 'Asking and Giving Personal Information', 'Menanyakan dan memberi informasi asal, domisili, pekerjaan, lama tinggal, atau kontak dilakukan dengan pertanyaan sopan dan jawaban jelas.', ['Pertanyaan: Where are you from? / What do you do?', 'Jawaban: I’m originally from... / I’m a...', 'Sesuaikan kedalaman info dengan konteks percakapan'], 'Menanyakan pertanyaan yang terlalu pribadi atau bernada interogasi kepada kenalan baru.', 'Where are you based right now?', 'Di mana kamu berdomisili sekarang?', 'I have lived here for three years.', 'Saya sudah tinggal di sini selama tiga tahun.'],
+      ['6.3', 'Talking About Family', 'Membahas keluarga mencakup saudara kandung, pernikahan, peran keluarga inti, serta kemiripan sifat atau kebiasaan.', ['Keluarga inti & saudara: older/younger brother or sister, only child', 'Status & kemiripan: married, close-knit family, take after', 'Gunakan kosakata keluarga yang tepat'], 'Mengatakan "two more brothers" saat maksudnya "two older brothers" (dua kakak laki-laki).', 'I have an older brother and a younger sister.', 'Saya punya satu kakak laki-laki dan satu adik perempuan.', 'We have a very close family.', 'Kami memiliki keluarga yang sangat erat.'],
+      ['6.4', 'Talking About Daily Routines', 'Menceritakan rutinitas hari kerja dan akhir pekan memakai Simple Present serta adverb of frequency untuk menggambarkan keteraturan.', ['Urutan waktu: in the morning, after lunch, in the evening', 'Frekuensi: always, usually, sometimes, rarely, never', 'Perhatikan -s/-es pada he/she/it'], 'Melupakan akhiran -s/-es pada orang ketiga tunggal saat menceritakan rutinitas orang lain.', 'On weekdays, I usually start work at eight.', 'Pada hari kerja, saya biasanya mulai bekerja pukul delapan.', 'She always goes for a walk on Sundays.', 'Dia selalu berjalan kaki pada hari Minggu.'],
+      ['6.5', 'Talking About Hobbies', 'Membahas hobi memakai like/love/enjoy + V-ing atau noun, maupun ungkapan minat seperti "be interested in + noun/V-ing".', ['Enjoy / like / love + V-ing atau noun', 'Be interested in + noun / V-ing', 'Tanyakan juga hobi lawan bicara'], 'Mengatakan "interested to" alih-alih "interested in" ("I am interested in learning...").', 'I am really interested in digital photography.', 'Saya sangat tertarik pada fotografi digital.', 'Do you enjoy cooking on weekends?', 'Apakah kamu senang memasak di akhir pekan?'],
+      ['6.6', 'Asking for Directions', 'Meminta dan memberi petunjuk arah memakai preposisi tempat, kata kerja arah (turn left/right, go straight, cross), dan patokan yang mudah dikenali.', ['Meminta arah: Excuse me, how do I get to...?', 'Memberi arah: Go straight, turn left at the traffic light, it’s next to...', 'Gunakan kalimat pendek dan jelas'], 'Memberikan arah yang terlalu panjang dan berbelit tanpa patokan visual.', 'Excuse me, is there a post office near here?', 'Permisi, apakah ada kantor pos di dekat sini?', 'Go straight and turn right at the corner.', 'Jalan lurus lalu belok kanan di sudut jalan.'],
+      ['6.7', 'Asking for Help', 'Meminta bantuan secara sopan menggunakan ungkapan seperti "Could you help me...?", "Would you mind helping me...?", dan meresponsnya dengan ramah.', ['Sopan: Could you help me with this?', 'Halus: Would you mind giving me a hand?', 'Respons: Sure, no problem. / Happy to help.'], 'Memberikan perintah langsung yang terdengar kasar kepada orang yang baru dikenal.', 'Could you help me lift this box?', 'Bisakah kamu membantu saya mengangkat kotak ini?', 'Sure, let me help you with that.', 'Tentu, mari saya bantu soal itu.'],
+      ['6.8', 'Asking for Permission', 'Meminta dan memberi/menolak izin menggunakan can, could, atau may sesuai tingkat formalitas situasi.', ['Santai/akrab: Can I...? | Sopan: Could I...? | Formal: May I...?', 'Memberi izin: Sure, go ahead. / Yes, of course.', 'Menolak halus: I’m afraid not right now because...'], 'Memakai "May I...?" yang sangat formal di obrolan santai dengan teman dekat.', 'Could I borrow your pen for a moment?', 'Bolehkah saya meminjam pulpenmu sebentar?', 'May I come in, please?', 'Bolehkah saya masuk?'],
+      ['6.9', 'Making Requests', 'Meminta orang lain melakukan sesuatu secara wajar memakai "Could you..." atau "Would you mind + V-ing...?".', ['Could you + V1 + please?', 'Would you mind + V-ing + ...?', 'Perhatikan arti "mind" (keberatan)'], 'Menjawab "Yes" pada pertanyaan "Would you mind opening the window?" padahal maksudnya mengizinkan (jawaban "No" atau "Not at all" berarti tidak keberatan/bersedia).', 'Would you mind closing the door?', 'Apakah Anda keberatan menutup pintu?', 'Not at all, I’ll close it right away.', 'Tidak keberatan sama sekali, segera saya tutup.'],
+      ['6.10', 'Expressing Likes and Dislikes', 'Menyampaikan tingkat kesukaan, netral, dan ketidaksukaan secara proporsional dengan ungkapan seperti "I’m a big fan of...", "I don’t mind...", atau "I can’t stand...".', ['Suka: I love..., I’m really into...', 'Netral: I don’t mind..., It’s okay.', 'Tidak suka: I’m not a big fan of..., I can’t stand...'], 'Mengatakan "I hate..." untuk hal sepele yang sebenarnya hanya kurang disukai.', 'I don’t mind waiting a few minutes.', 'Saya tidak keberatan menunggu beberapa menit.', 'I’m not a big fan of spicy food.', 'Saya kurang begitu suka makanan pedas.'],
+      ['6.11', 'Expressing Feelings', 'Mengungkapkan perasaan membedakan adjective berakhiran -ed (perasaan yang dialami seseorang) dan -ing (sifat hal/orang yang memicu perasaan tersebut).', ['-ed = perasaan yang dialami (tired, bored, interested, excited)', '-ing = sifat pemicu (tiring, boring, interesting, exciting)', 'Cocokkan subjek dengan makna -ed atau -ing'], 'Mengatakan "I am boring" saat maksudnya merasa bosan ("I am bored"); "I am boring" berarti saya membosankan.', 'I felt exhausted after the long trip.', 'Saya merasa sangat lelah setelah perjalanan jauh.', 'The movie was really exciting.', 'Film itu benar-benar seru.'],
+      ['6.12', 'Making Invitations', 'Mengundang, menerima, atau menolak ajakan secara sopan dilakukan dengan kalimat yang ramah, jelas waktunya, serta disertai apresiasi bila menolak.', ['Mengundang: Would you like to join us for...?', 'Menerima: I’d love to! / Count me in.', 'Menolak sopan: Thank you for inviting me, but I have plans...'], 'Menolak ajakan secara singkat dan datar tanpa ungkapan terima kasih atau alasan yang sopan.', 'Would you like to grab coffee after work?', 'Apakah kamu mau minum kopi setelah kerja?', 'I’d love to, thanks for asking!', 'Saya mau sekali, terima kasih sudah mengajak!'],
+      ['6.13', 'Shopping Conversations', 'Percakapan belanja mencakup menanyakan harga, ukuran, mencoba pakaian, diskon, dan pembayaran.', ['Harga: How much is this? / How much are these?', 'Ukuran & coba: Do you have this in medium? / Can I try it on?', 'Sesuaikan singular/plural dengan barangnya'], 'Memakai "How much is..." untuk barang jamak seperti sepatu atau kacamata ("How much are these shoes?").', 'How much is this notebook?', 'Berapa harga buku catatan ini?', 'Can I try this jacket on?', 'Bolehkah saya mencoba jaket ini?'],
+      ['6.14', 'Ordering Food and Drinks', 'Memesan makanan dan minuman secara sopan meliputi menyebutkan pesanan, preferensi rasa atau alergi, serta meminta tagihan.', ['Memesan: Could I have..., please? / I’d like...', 'Preferensi & alergi: Not too spicy, please. / I’m allergic to...', 'Tagihan: Could we have the bill, please?'], 'Mengulang "I want..." terus-menerus yang terdengar kurang halus dibanding "I’d like..." atau "Could I have...?".', 'Could I have a glass of iced tea, please?', 'Bolehkah saya pesan segelas es teh?', 'I’m allergic to peanuts.', 'Saya alergi kacang tanah.'],
+      ['6.15', 'Basic Telephone Conversations', 'Percakapan telepon mencakup pembukaan salam, menyebutkan identitas dengan jelas, menyambungkan panggilan, meninggalkan pesan, dan mengatasi gangguan sinyal.', ['Pembukaan: Hello, this is [Nama] speaking.', 'Menyambungkan & pesan: Could I speak to...? / Can I leave a message?', 'Sinyal terganggu: Sorry, you’re breaking up.'], 'Mengangkat telepon dengan mengatakan "I am Budi" secara kaku alih-alih "Hello, this is Budi speaking" atau "Speaking".', 'Hello, may I speak to Mr. Andi, please?', 'Halo, bolehkah saya berbicara dengan Pak Andi?', 'Sorry, the connection is weak here.', 'Maaf, koneksi di sini sedang lemah.']
+    ]
+  },
+  {
+    number: 7, title: 'Intermediate Grammar', shortTitle: 'Inter. Grammar',
+    levelTag: 'B1', cefrGroup: 'B1–B2', levelLabel: 'B1–B2 Intermediate',
+    goal: 'Memperluas ketepatan waktu, nuansa modalitas, perbandingan, bentuk verba lanjutan, serta penghubung klausa dalam kalimat menengah.',
+    subs: [
+      ['7.1', 'Present Perfect Tense', 'Present Perfect menghubungkan masa lalu dengan masa kini untuk pengalaman tanpa waktu spesifik, peristiwa baru saja terjadi, atau situasi yang berlanjut/berdampak sekarang.', ['Rumus: S + have/has + V3', 'Penanda umum: just, already, yet, ever, never, since, for', 'Fokus pada hasil atau pengalaman hingga kini'], 'Menyebutkan keterangan waktu lampau yang sudah selesai dan spesifik (seperti yesterday atau last year) dalam Present Perfect.', 'She has visited Singapore twice.', 'Dia sudah mengunjungi Singapura dua kali.', 'We haven’t received the confirmation yet.', 'Kami belum menerima konfirmasinya.'],
+      ['7.2', 'Present Perfect Continuous Tense', 'Present Perfect Continuous menekankan durasi atau proses berkelanjutan suatu aktivitas hingga saat ini atau yang baru saja berhenti dengan dampak terlihat.', ['Rumus: S + have/has + been + V-ing', 'Sering disertai "for" (durasi) atau "since" (titik awal)', 'Menyoroti proses/durasi, bukan sekadar hasil akhir'], 'Memakai Present Perfect Continuous pada stative verb seperti "have known" atau "have loved".', 'They have been waiting for twenty minutes.', 'Mereka sudah menunggu selama dua puluh menit.', 'It has been raining since morning.', 'Hujan turun sejak pagi.'],
+      ['7.3', 'Past Perfect Tense', 'Past Perfect menyatakan peristiwa yang sudah selesai terjadi sebelum peristiwa lampau lainnya ("past in the past").', ['Rumus: S + had + V3', 'Sering muncul bersama Simple Past (after, before, when, by the time)', 'Menunjukkan urutan kronologis masa lalu'], 'Memakai Past Perfect untuk satu kalimat lampau tunggal tanpa ada acuan peristiwa lampau lain yang lebih baru.', 'The train had left before we arrived.', 'Kereta sudah berangkat sebelum kami tiba.', 'She realized she had left her wallet at home.', 'Dia sadar dia telah meninggalkan dompetnya di rumah.'],
+      ['7.4', 'Past Perfect Continuous Tense', 'Past Perfect Continuous menyatakan durasi aktivitas yang berlangsung terus-menerus hingga titik atau kejadian tertentu di masa lampau.', ['Rumus: S + had + been + V-ing', 'Menekankan lamanya proses sebelum kejadian lampau lain', 'Bermanfaat untuk menjelaskan sebab/latar belakang lampau'], 'Menggunakan tense ini saat tidak ada penekanan durasi sebelum kejadian lampau lain.', 'He had been practicing for hours before the show.', 'Dia sudah berlatih berjam-jam sebelum pertunjukan.', 'They were tired because they had been driving all night.', 'Mereka lelah karena sudah menyetir sepanjang malam.'],
+      ['7.5', 'Future Continuous Tense', 'Future Continuous menyatakan tindakan yang akan sedang berlangsung pada waktu tertentu di masa depan atau bagian dari alur wajar.', ['Rumus: S + will + be + V-ing', 'Menunjukkan aktivitas yang sudah berjalan pada titik waktu masa depan', 'Juga bisa dipakai untuk menanyakan rencana secara halus'], 'Menukar Future Continuous dengan Future Perfect yang fokus pada penyelesaian sebelum waktu tertentu.', 'This time tomorrow, I will be flying to Medan.', 'Jam segini besok, saya akan sedang terbang ke Medan.', 'Will you be using the projector at two?', 'Apakah kamu akan memakai proyektor pukul dua?'],
+      ['7.6', 'Future Perfect Tense', 'Future Perfect menyatakan tindakan yang akan sudah selesai sebelum waktu atau kejadian tertentu di masa depan.', ['Rumus: S + will + have + V3', 'Penanda umum: by + waktu (by Friday, by 2027), before', 'Fokus pada status selesai di masa depan'], 'Memakai Simple Future biasa saat ingin menekankan bahwa sesuatu sudah rampung sebelum batas waktu.', 'By next month, we will have completed the training.', 'Menjelang bulan depan, kami akan sudah menyelesaikan pelatihan.', 'She will have submitted the report by noon.', 'Dia akan sudah menyerahkan laporan sebelum tengah hari.'],
+      ['7.7', 'Future Perfect Continuous Tense', 'Future Perfect Continuous menyatakan durasi berkelanjutan suatu tindakan hingga suatu titik waktu di masa depan.', ['Rumus: S + will + have + been + V-ing', 'Menggabungkan aspek durasi dengan titik acuan masa depan', 'Menekankan lamanya proses yang berjalan'], 'Memakai bentuk ini untuk fakta singkat sesaat yang tidak menekankan durasi.', 'By December, he will have been teaching for ten years.', 'Menjelang Desember, dia akan sudah mengajar selama sepuluh tahun.', 'We will have been traveling for six hours by dusk.', 'Kami akan sudah menempuh perjalanan selama enam jam menjelang senja.'],
+      ['7.8', 'Modal Verbs (Can, Could, May, Might, Must)', 'Modal verbs mengekspresikan kemampuan, izin, kemungkinan, atau keharusan; perhatikan perbedaan tajam antara "mustn’t" (larangan) dan "don’t have to" (tidak wajib/tidak perlu).', ['Can/Could: kemampuan, izin, permintaan sopan, kemungkinan', 'May/Might: kemungkinan / izin | Must: keharusan kuat / kesimpulan', 'Mustn’t = dilarang | Don’t have to = tidak perlu'], 'Menyamakan "mustn’t" dengan "don’t have to" padahal maknanya berlawanan.', 'You mustn’t park in front of the gate.', 'Kamu dilarang parkir di depan gerbang.', 'You don’t have to rush; we have plenty of time.', 'Kamu tidak perlu terburu-buru; kita punya banyak waktu.'],
+      ['7.9', 'Should, Would, Shall, and Ought To', 'Should dan ought to dipakai untuk saran atau kewajiban moral; would untuk tawaran/permintaan sopan, kebiasaan lampau, atau pengandaian; shall untuk tawaran/ajakan (terutama I/we).', ['Should / Ought to + V1: saran & anjuran', 'Would + V1: pengandaian, permintaan sopan, kebiasaan lampau', 'Shall I/we + V1: tawaran bantuan atau ajakan'], 'Menambahkan "to" setelah "should" atau "would" ("should to go" adalah keliru).', 'You should back up your files regularly.', 'Sebaiknya kamu mencadangkan file secara rutin.', 'Shall we start the discussion now?', 'Bagaimana kalau kita mulai diskusinya sekarang?'],
+      ['7.10', 'Comparative and Superlative', 'Perbandingan memakai -er/-est pada adjective pendek atau more/the most pada adjective panjang/tertentu, ditambah bentuk tak beraturan (good/better/best, bad/worse/worst, far/farther-further/farthest-furthest, little/less/least, much-many/more/most).', ['Pendek (1 suku kata): taller, the tallest', 'Panjang (2+ suku kata): more practical, the most practical', 'Irregular: good->better->best, bad->worse->worst, far->farther/further'], 'Menggabungkan "more" dan "-er" sekaligus, seperti "more better" atau "most easiest".', 'This route is faster and safer than the old one.', 'Rute ini lebih cepat dan lebih aman daripada yang lama.', 'That was the best solution in the meeting.', 'Itu adalah solusi terbaik dalam rapat.'],
+      ['7.11', 'Gerunds', 'Gerund adalah bentuk V-ing yang berfungsi sebagai noun (subjek, objek verb, atau objek preposisi) setelah kata kerja tertentu seperti enjoy, avoid, finish, admit, suggest.', ['Gerund sebagai subjek: Swimming builds stamina.', 'Gerund setelah verb tertentu: avoid, mind, consider, suggest', 'Gerund setelah preposisi: good at + V-ing, look forward to + V-ing'], 'Memakai V1 setelah preposisi atau setelah "look forward to" (seharusnya "look forward to meeting you").', 'Reading regularly expands your vocabulary.', 'Membaca secara rutin memperluas kosakatamu.', 'They avoided driving during rush hour.', 'Mereka menghindari menyetir saat jam sibuk.'],
+      ['7.12', 'Infinitives', 'Infinitive hadir sebagai to-infinitive (to + V1) dan bare infinitive (V1 tanpa to), dipakai untuk menyatakan tujuan, setelah adjective/verb tertentu, dengan makna berbeda pada kata kerja seperti "stop".', ['Tujuan: She went out to buy bread.', 'Stop + V-ing: berhenti melakukan aktivitas | Stop + to V1: berhenti sejenak untuk melakukan sesuatu', 'Bare infinitive setelah modal atau make/let (aktif)'], 'Tertukar antara "stop smoking" (berhenti merokok) dan "stop to smoke" (berhenti berjalan untuk merokok).', 'He stopped checking his phone to focus.', 'Dia berhenti mengecek ponselnya untuk fokus.', 'She woke up early to catch the first bus.', 'Dia bangun pagi untuk mengejar bus pertama.'],
+      ['7.13', 'Prepositions of Time, Place, and Movement', 'Preposisi at/on/in menandai waktu dan ruang dengan tingkat ketepatan berbeda, sementara preposisi gerakan (into, onto, out of, through, across, toward, along) menunjukkan perpindahan.', ['Waktu: at (jam), on (hari/tanggal), in (bulan/tahun/bagian hari umum)', 'Gerakan: into, onto, out of, through, across, toward, along', 'Pilih preposisi sesuai arah atau batas ruang'], 'Memakai "in" saat menunjukkan perpindahan masuk ke dalam ruang ("walk into the room" vs "in the room").', 'The children walked across the bridge.', 'Anak-anak itu berjalan melintasi jembatan.', 'Please put the documents into the folder.', 'Tolong masukkan dokumen-dokumen itu ke dalam folder.'],
+      ['7.14', 'Adverbs of Frequency', 'Adverb of frequency (always, usually, often, sometimes, rarely, hardly ever, never) menunjukkan keseringan dan diletakkan sebelum main verb atau setelah to be/auxiliary.', ['Setelah to be / aux: She is always punctual.', 'Sebelum main verb: They rarely eat fast food.', 'Never sudah bermakna negatif (hindari double negative)'], 'Meletakkan adverb of frequency di depan "to be" ("She always is...") atau memakai "doesn’t never".', 'He is rarely late for morning briefings.', 'Dia jarang terlambat untuk pengarahan pagi.', 'We never skip breakfast.', 'Kami tidak pernah melewatkan sarapan.'],
+      ['7.15', 'Relative Pronouns', 'Relative pronouns (who, whom, whose, which, that) menghubungkan relative clause dengan noun sebelumnya untuk memberi informasi tambahan atau pembatas.', ['Who: subjek orang | Whom: objek orang (formal)', 'Whose: kepemilikan | Which: benda/hewan | That: orang/benda (defining)', 'Pilih sesuai peran dan jenis antecedent'], 'Memakai "who" untuk benda atau "which" untuk orang secara tidak tepat.', 'The engineer who designed this bridge is here.', 'Insinyur yang merancang jembatan ini ada di sini.', 'This is the book whose cover is torn.', 'Ini adalah buku yang sampulnya sobek.'],
+      ['7.16', 'Question Tags', 'Question tag adalah pertanyaan pendek di akhir kalimat pernyataan dengan pola berlawanan (positif -> negatif, negatif -> positif), disertai pengecualian khusus dan intonasi bermakna.', ['Pernyataan (+) -> tag (-)? | Pernyataan (-) -> tag (+)?', 'Pengecualian: "I am..." -> "aren’t I?", "Let’s..." -> "shall we?"', 'Intonasi turun: konfirmasi | Intonasi naik: bertanya sungguhan'], 'Memakai tag positif setelah kalimat positif atau lupa menyesuaikan auxiliary/tense kalimat utama.', 'You have finished the draft, haven’t you?', 'Kamu sudah menyelesaikan drafnya, kan?', 'Let’s take a short break, shall we?', 'Mari kita istirahat sebentar, ya?']
+    ]
+  },
+  {
+    number: 8, title: 'Intermediate Sentence Structures', shortTitle: 'Inter. Structure',
+    levelTag: 'B1', cefrGroup: 'B1–B2', levelLabel: 'B1–B2 Intermediate',
+    goal: 'Membangun kalimat majemuk dan bertingkat, kalimat pengandaian, kalimat pasif, serta pelaporan ucapan dengan struktur yang tepat.',
+    subs: [
+      ['8.1', 'Compound Sentences', 'Compound sentence menggabungkan dua atau lebih independent clauses yang setara menggunakan coordinating conjunctions FANBOYS (For, And, Nor, But, Or, Yet, So) dan koma.', ['Independent Clause + , + FANBOYS + Independent Clause', 'FANBOYS: For, And, Nor, But, Or, Yet, So', 'Setiap sisi harus dapat berdiri sebagai kalimat lengkap'], 'Menghubungkan dua independent clause hanya dengan koma saja (comma splice) tanpa konjungsi yang tepat.', 'The weather was cold, so we stayed indoors.', 'Cuacanya dingin, jadi kami tinggal di dalam ruangan.', 'He tried hard, yet he missed the deadline.', 'Dia sudah berusaha keras, namun dia melewatkan tenggat waktu.'],
+      ['8.2', 'Complex Sentences', 'Complex sentence terdiri atas satu independent clause dan minimal satu dependent clause yang dihubungkan oleh subordinating conjunctions (because, although, since, if, when, while, unless) atau relative pronouns.', ['Independent + Dependent (tanpa koma) atau Dependent + , + Independent', 'Subordinator: because, although, since, if, when, while, unless', 'Dependent clause tidak bisa berdiri sendiri sebagai kalimat utuh'], 'Memakai "although" dan "but" sekaligus dalam satu kalimat majemuk bertingkat.', 'Although it was raining, they went for a run.', 'Meskipun hujan turun, mereka pergi berlari.', 'We will start as soon as everyone arrives.', 'Kami akan mulai segera setelah semua orang tiba.'],
+      ['8.3', 'Phrases and Clauses', 'Phrase adalah kelompok kata tanpa pasangan subjek dan finite verb (predikat berhingga), sedangkan clause memiliki subjek dan verb.', ['Phrase: frasa tanpa subjek + finite verb (on the table, running fast)', 'Clause: memiliki subjek + verb (she runs fast)', 'Kenali struktur ini untuk menghindari kalimat terpotong'], 'Menganggap frasa panjang tanpa finite verb sebagai kalimat lengkap.', 'On the wooden desk (phrase) vs The book is on the wooden desk (clause).', 'Di atas meja kayu (frasa) vs Buku itu ada di atas meja kayu (klausa).', 'After finishing the task, she went home.', 'Setelah menyelesaikan tugas, dia pulang.'],
+      ['8.4', 'Independent and Dependent Clauses', 'Independent clause menyatakan gagasan lengkap, sedangkan dependent clause bergantung pada induk kalimat agar maknanya tuntas.', ['Independent clause: berdiri sendiri sebagai kalimat', 'Dependent clause: diawali subordinator/relative pronoun', 'Jangan biarkan dependent clause berdiri sendiri (sentence fragment)'], 'Menulis kalimat seperti "Because I was tired." sebagai kalimat tunggal penuh dalam tulisan.', 'Because I missed the bus, I arrived late.', 'Karena saya ketinggalan bus, saya tiba terlambat.', 'The presentation that you prepared was clear.', 'Presentasi yang kamu siapkan itu jelas.'],
+      ['8.5', 'Conditional Sentences Type 0', 'Conditional Type 0 menyatakan fakta umum, hukum alam, atau hasil yang selalu tetap apabila syarat terpenuhi.', ['Rumus: If / When + Simple Present, Simple Present', 'Dapat dibalik urutannya tanpa mengubah makna', 'Menyatakan kebenaran umum atau hasil konsisten'], 'Memakai "will" pada Type 0 padahal maknanya adalah fakta atau hasil yang selalu terjadi.', 'If you heat ice, it melts.', 'Jika kamu memanaskan es, es itu mencair.', 'When plants don’t get water, they wilt.', 'Ketika tanaman tidak mendapat air, tanaman itu layu.'],
+      ['8.6', 'Conditional Sentences Type 1', 'Conditional Type 1 menyatakan kemungkinan yang nyata atau realistis terjadi di masa depan jika syarat dipenuhi.', ['Rumus: If + Simple Present, will / can / may + V1', 'Syarat memakai Simple Present, bukan future', 'Digunakan untuk rencana/konsekuensi nyata'], 'Memakai "will" di dalam klausa "if", seperti "If it will rain tomorrow...".', 'If we leave now, we will catch the train.', 'Jika kita berangkat sekarang, kita akan mengejar kereta.', 'You can pass the test if you practice daily.', 'Kamu bisa lulus tes jika berlatih setiap hari.'],
+      ['8.7', 'Conditional Sentences Type 2', 'Conditional Type 2 menyatakan pengandaian tidak nyata atau khayalan pada saat ini/masa depan, atau kemungkinan yang sangat kecil; bentuk "were" lazim untuk semua subjek dalam gaya formal/hipotetis.', ['Rumus: If + Simple Past, would / could / might + V1', 'Pengandaian: If I were you, I would...', 'Menggambarkan kondisi berlawanan dengan fakta saat ini'], 'Menyamakan Type 2 dengan Type 1 padahal situasi yang dibayangkan bertentangan dengan kenyataan sekarang.', 'If I had more time, I would learn guitar.', 'Jika saya punya lebih banyak waktu, saya akan belajar gitar.', 'If she were here, she could explain it.', 'Jika dia ada di sini, dia bisa menjelaskannya.'],
+      ['8.8', 'Conditional Sentences Type 3', 'Conditional Type 3 menyatakan pengandaian, penyesalan, atau skenario alternatif terhadap peristiwa masa lalu yang sudah terjadi dan tidak dapat diubah.', ['Rumus: If + Past Perfect (had + V3), would / could / might + have + V3', 'Mengulas masa lalu yang sudah berlalu', 'Menunjukkan konsekuensi yang tidak terjadi'], 'Memakai "would have" di dalam klausa "if" Type 3.', 'If I had set an alarm, I wouldn’t have overslept.', 'Jika saya memasang alarm, saya tidak akan kesiangan.', 'They could have won if they had practiced more.', 'Mereka bisa menang seandainya berlatih lebih banyak.'],
+      ['8.9', 'Passive Voice (Basic)', 'Passive voice mengalihkan fokus kepada penerima tindakan atau tindakan itu sendiri daripada pelaku aksinya.', ['Rumus dasar: Subject (penerima) + to be + V3 (+ by + pelaku)', 'Gunakan "by" bila pelaku penting atau relevan', 'Objek kalimat aktif menjadi subjek kalimat pasif'], 'Membentuk kalimat pasif dari verb intransitif yang tidak memiliki objek (seperti "arrive" atau "happen").', 'The new policy was announced this morning.', 'Kebijakan baru itu diumumkan pagi ini.', 'English is spoken in many countries.', 'Bahasa Inggris dituturkan di banyak negara.'],
+      ['8.10', 'Active and Passive Voice', 'Membandingkan active dan passive voice di berbagai tense membantu memilih sudut pandang yang tepat: aktif untuk kejelasan pelaku, pasif untuk fokus hasil/proses.', ['Present Simple: is/are + V3 | Past Simple: was/were + V3', 'Future: will be + V3 | Continuous: be + being + V3', 'Pastikan bentuk "to be" sesuai tense dan subjek'], 'Mengubah kalimat aktif menjadi pasif tanpa menyesuaikan bentuk "to be" dengan tense aslinya.', 'Active: The team built the bridge. -> Passive: The bridge was built by the team.', 'Aktif: Tim itu membangun jembatan. -> Pasif: Jembatan itu dibangun oleh tim.', 'The package will be delivered tomorrow.', 'Paket itu akan diantar besok.'],
+      ['8.11', 'Direct and Indirect Speech', 'Direct speech mengutip kata-kata persis seperti diucapkan (dengan tanda kutip), sedangkan indirect (reported) speech melaporkan maksud ucapan tanpa tanda kutip.', ['Direct: He said, "I am tired."', 'Indirect: He said (that) he was tired.', 'Sesuaikan pronoun dan sudut pandang waktu'], 'Membiarkan pronoun seperti "I" atau "my" tidak berubah saat melaporkannya dari sudut pandang orang ketiga.', 'Direct: "We need help," they said.', 'Langsung: "Kami butuh bantuan," kata mereka.', 'Indirect: They said they needed help.', 'Tidak langsung: Mereka mengatakan bahwa mereka membutuhkan bantuan.'],
+      ['8.12', 'Reported Speech', 'Reported speech umumnya melakukan backshift tense bila verb pelapor berbentuk lampau, menyesuaikan kata tunjuk waktu/tempat, serta menjaga urutan normal pada indirect question; perhatikan juga perbedaan "say" dan "tell".', ['Say + (that) + clause (tanpa objek langsung orang)', 'Tell + [orang/objek] + (that) + clause', 'Indirect question memakai urutan S + V, bukan inversi tanya'], 'Mengatakan "He told to me..." atau "He said me..." yang tidak sesuai pola tata bahasa.', 'She told me that she would arrive at six.', 'Dia memberi tahu saya bahwa dia akan tiba pukul enam.', 'He asked where the station was.', 'Dia bertanya di mana stasiun itu berada.'],
+      ['8.13', 'Relative Clauses', 'Defining relative clause memberi informasi penting yang menentukan identitas noun (tanpa koma, boleh pakai "that"), sedangkan non-defining relative clause memberi informasi ekstra (pakai koma, tidak memakai "that").', ['Defining: tanpa koma, esensial, boleh "that"', 'Non-defining: diapit koma, info tambahan, tanpa "that"', 'Koma mengubah ketepatan makna kalimat'], 'Memakai "that" dalam non-defining relative clause yang diapit koma.', 'The colleague who sits next to me is helpful.', 'Rekan yang duduk di sebelah saya itu suka membantu.', 'Jakarta, which is the capital region, is busy.', 'Jakarta, yang merupakan daerah ibu kota, itu ramai.'],
+      ['8.14', 'Adverbial Clauses', 'Adverbial clauses berfungsi seperti adverb untuk menyatakan waktu, sebab, pertentangan, syarat, atau tujuan dengan subordinating conjunction yang tepat.', ['Waktu: when, while, before, after, until', 'Sebab & kontras: because, since, although, even though', 'Tujuan & syarat: so that, in order that, if, unless'], 'Menghubungkan adverbial clause dengan konjungsi yang maknanya bertentangan dengan logika kalimat.', 'You won’t get the discount unless you register early.', 'Kamu tidak akan mendapat diskon kecuali mendaftar lebih awal.', 'She took notes so that she wouldn’t forget.', 'Dia mencatat agar tidak lupa.']
+    ]
+  },
+  {
+    number: 9, title: 'Intermediate Vocabulary and Communication', shortTitle: 'Inter. Vocab',
+    levelTag: 'B1', cefrGroup: 'B1–B2', levelLabel: 'B1–B2 Intermediate',
+    goal: 'Memperkaya kosakata idiomatis, bentukan kata, dan kolokasi alami serta menyampaikan argumen, opini, dan cerita secara runtut.',
+    subs: [
+      ['9.1', 'Synonyms and Antonyms', 'Synonyms adalah kata dengan makna serupa, sedangkan antonyms memiliki makna berlawanan. Namun, sinonim jarang identik 100% dalam nuansa dan kolokasi.', ['Synonym: kata bermakna mirip (begin / start)', 'Antonym: kata berlawanan makna (expand / shrink)', 'Cek konteks kalimat sebelum mengganti kata'], 'Mengganti kata dengan sinonim yang terdengar lebih "tinggi" namun tidak cocok dengan konteks atau kolokasi.', 'His explanation was clear and concise.', 'Penjelasannya jelas dan ringkas.', 'Optimistic and pessimistic are antonyms.', 'Optimis dan pesimis adalah antonim.'],
+      ['9.2', 'Homonyms and Homophones', 'Homophones adalah kata yang bunyinya sama tetapi ejaan dan/atau maknanya beda (sea/see, write/right, their/there/they’re); homonyms memiliki ejaan atau bunyi sama dengan makna berbeda (bank, bat, match).', ['Homophones: sea/see, write/right, their/there/they’re', 'Homonyms: bank (tepi sungai/bank), match (pertandingan/korek api)', 'Perhatikan konteks dan ejaan'], 'Tertukar menulis "their" (kepemilikan mereka), "there" (di sana/ada), dan "they’re" (they are).', 'They’re putting their bags over there.', 'Mereka meletakkan tas mereka di sana.', 'We walked along the river bank.', 'Kami berjalan menyusuri tepi sungai.'],
+      ['9.3', 'Word Families', 'Word family adalah kelompok kata dari satu akar yang berubah bentuk menjadi noun, verb, adjective, atau adverb (decide/decision/decisive, create/creation/creative, succeed/success/successful).', ['Verb -> Noun -> Adjective -> Adverb', 'Contoh: decide -> decision -> decisive -> decisively', 'Cocokkan kelas kata dengan posisi gramatikal'], 'Memakai bentuk noun saat kalimat membutuhkan adjective atau sebaliknya.', 'She made a decisive move.', 'Dia mengambil langkah yang tegas.', 'Their hard work led to great success.', 'Kerja keras mereka membawa kesuksesan besar.'],
+      ['9.4', 'Prefixes and Suffixes', 'Prefix diletakkan di awal kata dan suffix di akhir kata untuk membentuk makna baru atau mengubah kelas kata.', ['Prefix: un-, dis-, mis-, re-, pre-, over-', 'Suffix noun: -tion/-sion, -ness, -ment', 'Suffix adj/adv: -ful, -less, -able, -ous, -ly'], 'Menggabungkan prefix atau suffix secara asal tanpa mengecek bentuk kata dasar yang baku.', 'He misunderstood the instructions.', 'Dia salah memahami instruksinya.', 'The solution is practical and reusable.', 'Solusi itu praktis dan dapat digunakan kembali.'],
+      ['9.5', 'Collocations', 'Collocation adalah pasangan kata yang secara alami sering muncul bersama menurut kebiasaan penutur asli (make a decision/progress, do homework/research, take a break/notes, heavy rain/strong coffee).', ['Make: make a decision, make progress, make an effort', 'Do: do homework, do research, do a favor', 'Take: take a break, take notes | Heavy rain, strong coffee'], 'Menerjemahkan kata kerja secara harfiah, seperti "make homework" alih-alih "do homework".', 'We need to make a decision before Friday.', 'Kita perlu mengambil keputusan sebelum Jumat.', 'Heavy rain delayed the departure.', 'Hujan deras menunda keberangkatan.'],
+      ['9.6', 'Phrasal Verbs (Basic)', 'Phrasal verb terdiri atas verb + particle (adverb/preposition) dengan makna idiom atau arah khusus (look up, look forward to, give up, figure out, put off, set up); sebagian dapat dipisah (separable) dan sebagian tidak (inseparable).', ['Separable: figure out, set up, put off', 'Inseparable: look forward to, look after', 'Jika objeknya pronoun (it/them), letakkan di tengah pada separable'], 'Meletakkan pronoun di akhir pada separable phrasal verb, seperti "figure out it" (seharusnya "figure it out").', 'Can you help me figure out this issue?', 'Bisakah kamu membantu saya memecahkan masalah ini?', 'I look forward to meeting your team.', 'Saya menantikan pertemuan dengan tim Anda.'],
+      ['9.7', 'Idioms (Basic)', 'Idiom adalah ungkapan tetap yang maknanya tidak dapat ditebak secara harfiah dari tiap katanya (piece of cake, once in a blue moon, hit the books, on the same page, break a leg).', ['Piece of cake: sangat mudah | Once in a blue moon: sangat jarang', 'Hit the books: belajar giat | On the same page: sepaham', 'Break a leg: semoga sukses (pertunjukan)'], 'Mengartikan idiom secara harfiah kata demi kata atau memakainya secara berlebihan.', 'Once we got on the same page, work went smoothly.', 'Begitu kami sepaham, pekerjaan berjalan lancar.', 'The exam was a piece of cake.', 'Ujian itu sangat mudah.'],
+      ['9.8', 'Expressing Opinions', 'Menyampaikan opini secara jelas dan terukur menggunakan ungkapan seperti "In my view...", "From my perspective...", diikuti alasan atau contoh pendukung.', ['Opini: In my view..., I feel that..., From my perspective...', 'Dukung dengan alasan logis atau contoh nyata', 'Hindari menyatakan opini pribadi seolah fakta mutlak'], 'Menyampaikan pendapat tanpa alasan atau bukti pendukung yang relevan.', 'From my perspective, remote work boosts focus.', 'Dari sudut pandang saya, kerja jarak jauh meningkatkan fokus.', 'I think clearer communication prevents misunderstandings.', 'Saya rasa komunikasi yang lebih jelas mencegah kesalahpahaman.'],
+      ['9.9', 'Agreeing and Disagreeing', 'Menyatakan setuju penuh, setuju sebagian, atau tidak setuju secara santun menjaga diskusi tetap konstruktif dan menghargai lawan bicara.', ['Setuju: I completely agree. / That’s a fair point.', 'Setuju sebagian: I see your point, though...', 'Tidak setuju sopan: I’m not sure I agree because...'], 'Membantah pendapat orang lain dengan nada kasar atau konfrontatif.', 'I see your point, although cost is still a factor.', 'Saya memahami poinmu, meskipun biaya masih menjadi faktor.', 'I couldn’t agree more with that idea.', 'Saya sangat setuju dengan gagasan itu.'],
+      ['9.10', 'Giving Advice and Suggestions', 'Memberi saran dan ajakan dapat memakai should/ought to, why don’t we/you, how/what about + V-ing, atau it might be a good idea to.', ['Should / Ought to + V1', 'Why don’t we/you + V1? | What about + V-ing?', 'It might be a good idea to + V1'], 'Menyampaikan saran dengan nada menggurui atau memaksa.', 'What about reviewing the outline together?', 'Bagaimana kalau kita meninjau kerangkanya bersama?', 'It might be a good idea to start early.', 'Mungkin ada baiknya memulai lebih awal.'],
+      ['9.11', 'Describing People and Places', 'Kosakata sifat orang (outgoing, reliable, patient, ambitious, soft-spoken) dan tempat (bustling, peaceful, spacious, crowded, historic) membantu melukiskan karakter dan suasana secara hidup.', ['Orang: outgoing, reliable, patient, ambitious, soft-spoken', 'Tempat: bustling, peaceful, spacious, crowded, historic', 'Pilih sifat yang spesifik dan akurat'], 'Memakai kata sifat umum berulang kali tanpa variasi yang sesuai konteks.', 'She is reliable and very patient with beginners.', 'Dia dapat diandalkan dan sangat sabar kepada pemula.', 'We visited a peaceful historic town.', 'Kami mengunjungi kota bersejarah yang damai.'],
+      ['9.12', 'Telling Stories and Experiences', 'Menceritakan pengalaman secara runtut menggunakan alur waktu, penanda transisi (at first, suddenly, after that, in the end), serta kombinasi tenses naratif yang konsisten.', ['Transisi: At first, Suddenly, After that, In the end', 'Kombinasi Simple Past dan Past Continuous', 'Beri titik balik atau pelajaran akhir yang jelas'], 'Melompat-lompat antarwaktu tanpa penanda transisi yang membantu pendengar.', 'At first, we felt lost, but then we found the right trail.', 'Awalnya kami merasa tersesat, tetapi lalu kami menemukan jalur yang tepat.', 'In the end, everything worked out well.', 'Pada akhirnya, semuanya berjalan dengan baik.'],
+      ['9.13', 'Expressing Possibility and Certainty', 'Menyatakan tingkat kepastian atau kemungkinan secara akurat menggunakan ungkapan seperti "certain", "good chance", "unlikely", atau modal may/might/must.', ['Kepastian tinggi: bound to, certain, must', 'Kemungkinan sedang/rendah: good chance, likely, unlikely, might', 'Sesuaikan tingkat keyakinan dengan bukti yang ada'], 'Menyatakan sesuatu pasti terjadi padahal peluangnya masih berupa perkiraan.', 'There is a good chance it will rain this afternoon.', 'Ada peluang besar hujan akan turun sore ini.', 'That explanation seems unlikely.', 'Penjelasan itu tampaknya kecil kemungkinannya.'],
+      ['9.14', 'Discussing Current Issues', 'Membahas isu terkini secara berimbang mencakup manfaat, tantangan, dampak jangka panjang, serta sudut pandang pro dan kontra.', ['Identifikasi isu dan konteks dampaknya', 'Sajikan pro dan kontra secara seimbang', 'Simpulkan dengan pertimbangan yang beralasan'], 'Hanya melihat satu sisi isu tanpa mengakui tantangan atau dampak ikutan yang ada.', 'Digital tools expand access, yet they require digital literacy.', 'Perangkat digital memperluas akses, namun memerlukan literasi digital.', ' policymakers are weighing short-term costs against long-term gains.', 'Para pembuat kebijakan menimbang biaya jangka pendek melawan manfaat jangka panjang.']
+    ]
+  },
+  {
+    number: 10, title: 'Advanced Tenses and Grammar', shortTitle: 'Adv. Grammar',
+    levelTag: 'B2', cefrGroup: 'B2', levelLabel: 'B2 Upper Intermediate',
+    goal: 'Menguasai struktur tata bahasa tingkat lanjut yang memberikan presisi tinggi, variasi gaya penulisan, dan penekanan retoris pada tingkat Upper Intermediate.',
+    subs: [
+      ['10.1', 'Tense Review and Comparison', 'Meninjau ulang tense secara menyeluruh membantu memilih bentuk verba berdasarkan relasi waktu dan sudut pandang pembicara agar alur kalimat konsisten.', ['Bandingkan aspek waktu dan keberlanjutan antar-tense', 'Pertahankan dasar waktu kecuali ada pergeseran waktu yang jelas', 'Periksa ketepatan bentuk participle dan auxiliary'], 'Berpindah tense secara acak dalam satu paragraf tanpa perubahan acuan waktu yang logis.', 'He explained what had happened before the meeting started.', 'Dia menjelaskan apa yang telah terjadi sebelum rapat dimulai.', 'While she updates the sheet, I review the draft.', 'Sementara dia memperbarui lembar data, saya meninjau drafnya.'],
+      ['10.2', 'Future in the Past', 'Future in the past menyatakan rencana, harapan, atau prediksi masa depan yang dipandang dari titik waktu di masa lalu (was/were going to, would, was/were about to).', ['was/were going to + V1 | would + V1 | was/were about to + V1', 'Menunjukkan niat atau proyeksi pada masa lalu', 'Sering diikuti realisasi atau perubahan rencana'], 'Memakai "will" saat narasi berpusat pada sudut pandang masa lalu.', 'They were going to launch in June, but they delayed it.', 'Mereka tadinya akan meluncurkan pada Juni, tetapi menundanya.', 'I was about to call you when your message arrived.', 'Saya baru saja akan meneleponmu ketika pesanmu masuk.'],
+      ['10.3', 'Mixed Conditionals', 'Mixed conditionals menggabungkan kerangka waktu berbeda antara if-clause dan result clause, terutama Past -> Present (sebab lampau berdampak kini) dan Present -> Past (sifat/kondisi kini memengaruhi aksi lampau).', ['Past -> Present: If + Past Perfect, would + V1', 'Present -> Past: If + Simple Past, would have + V3', 'Sesuaikan waktu tiap klausa dengan realitasnya'], 'Memakai conditional murni padahal sebab dan akibat berada pada periode waktu yang berbeda.', 'If I had taken that course, I would know the software now.', 'Jika saya mengambil kursus itu, saya akan menguasai perangkat lunak itu sekarang.', 'If he weren’t so careless, he wouldn’t have lost the key.', 'Jika dia tidak seceroboh itu, dia tidak akan kehilangan kuncinya.'],
+      ['10.4', 'Advanced Passive Voice', 'Passive voice tingkat lanjut mencakup bentuk continuous/perfect/modals, konstruksi dua objek, serta impersonal/reporting passive ("It is believed that...", "He is said to...").', ['Reporting passive: It is believed/reported that... atau Subject + is/are said/believed + to-infinitive / to have + V3', 'Dua objek: salah satu objek dapat menjadi subjek pasif', 'Cocok untuk gaya laporan atau ekspositori objektif'], 'Salah memilih bentuk "to + V1" vs "to have + V3" pada reporting passive untuk peristiwa yang sudah terjadi.', 'The company is believed to be expanding next year.', 'Perusahaan itu diyakini akan berekspansi tahun depan.', 'The data is said to have been verified.', 'Data tersebut dikatakan telah diverifikasi.'],
+      ['10.5', 'Causative Verbs', 'Causative verbs menunjukkan seseorang mengatur atau menyebabkan orang/benda lain mengalami tindakan: have/get + object + V3, have + person + V1, get + person + to V1, make/let + person + V1.', ['Have/Get + [benda] + V3 (jasa/tindakan diterima)', 'Have + [orang] + V1 | Get + [orang] + to + V1', 'Make/Let + [orang] + V1 (aktif tanpa "to")'], 'Memakai "to" setelah "make" atau "let" dalam kalimat aktif ("made him to wait" adalah keliru).', 'We had our roof repaired last week.', 'Kami memperbaiki atap kami minggu lalu.', 'The manager got everyone to agree on the timeline.', 'Manajer membuat semua orang menyetujui jadwal tersebut.'],
+      ['10.6', 'Advanced Reported Speech', 'Reported speech tingkat lanjut memakai reporting verbs spesifik sesuai maksud ucapan (advise, warn, apologize for, admit/deny, promise, urge) beserta pola komplemennya.', ['Verb + to-infinitive (promise to, refuse to)', 'Verb + object + to-infinitive (advise, warn, urge)', 'Verb + V-ing / preposition + V-ing (admit, deny, apologize for)'], 'Memaksakan pola "say that" pada semua tindak tutur padahal verb spesifik lebih ringkas dan tepat.', 'She apologized for missing the morning call.', 'Dia meminta maaf karena melewatkan panggilan pagi.', 'He urged the team to test the build thoroughly.', 'Dia mendesak tim untuk menguji versi tersebut secara menyeluruh.'],
+      ['10.7', 'Advanced Modal Verbs', 'Dalam penarikan kesimpulan (deduction) masa kini, "must" menyatakan keyakinan kuat bahwa sesuatu benar, sedangkan "can’t" menyatakan keyakinan kuat bahwa sesuatu mustahil.', ['Must + V1/be: kesimpulan logis pasti/sangat mungkin', 'Can’t + V1/be: kesimpulan logis mustahil', 'May/Might/Could: kemungkinan terbuka'], 'Memakai "mustn’t" untuk menyatakan kesimpulan bahwa sesuatu tidak mungkin ("He mustn’t be at home" -> seharusnya "He can’t be at home").', 'The lights are on, so she must be in the office.', 'Lampunya menyala, jadi dia pasti ada di kantor.', 'He can’t be hungry; he just ate a large meal.', 'Dia pasti tidak lapar; dia baru saja makan besar.'],
+      ['10.8', 'Modal Perfect (Should Have, Could Have, Would Have)', 'Modal perfect (modal + have + V3) mengevaluasi masa lalu: "should have" untuk saran/penyesalan, "could have" untuk peluang yang sempat ada, dan "would have" untuk hasil pengandaian.', ['Should have + V3: seharusnya dilakukan / kritik / penyesalan', 'Could have + V3: bisa saja terjadi / peluang terlewat', 'Would have + V3: akan terjadi pada kondisi tertentu'], 'Menukar "should have" dengan "must have" yang menyatakan kesimpulan logis masa lalu.', 'You should have saved the document earlier.', 'Seharusnya kamu menyimpan dokumen itu lebih awal.', 'We could have taken a taxi, but we walked.', 'Kita sebenarnya bisa naik taksi, tetapi kita berjalan kaki.'],
+      ['10.9', 'Participle Clauses', 'Participle clauses meringkas klausa keterangan atau urutan kejadian menggunakan V-ing (aktif/bersamaan) atau V3 (pasif) agar tulisan lebih padat dan mengalir.', ['V-ing clause: Walking down the street, I saw...', 'V3 clause: Built in 1920, the hall still stands.', 'Subjek participle clause harus sama dengan subjek klausa utama'], 'Menghasilkan "dangling participle", seperti "Walking into the room, the lamp fell" (seolah lampu yang berjalan).', 'Having finished the review, she sent the feedback.', 'Setelah menyelesaikan tinjauan, dia mengirim umpan balik.', 'Exhausted by the trip, they slept early.', 'Kelelahan karena perjalanan, mereka tidur awal.'],
+      ['10.10', 'Reduced Relative Clauses', 'Relative clause aktif dapat diringkas menjadi V-ing dan relative clause pasif menjadi V3 apabila relative pronoun berfungsi sebagai subjek.', ['Aktif: The people who live here -> The people living here', 'Pasif: The reports that were written -> The reports written', 'Menghilangkan relative pronoun + auxiliary'], 'Meringkas klausa yang relative pronoun-nya bukan subjek tanpa penyesuaian struktur yang tepat.', 'Students applying for the grant must submit essays.', 'Mahasiswa yang melamar hibah harus mengirimkan esai.', 'The items listed below are out of stock.', 'Barang-barang yang tercantum di bawah ini sedang habis stok.'],
+      ['10.11', 'Inversion', 'Inversion menempatkan auxiliary sebelum subjek setelah adverbial negatif atau pembatas di awal kalimat (Never, Rarely, Not only..., Hardly... when..., Only after...) untuk penekanan retoris.', ['Adverbial negatif/pembatas + Auxiliary + Subject + Main Verb', 'Contoh: Never have I seen..., Not only did he...', 'Memerlukan auxiliary (do/does/did/have/had/modal)'], 'Melupakan pembalikan auxiliary setelah adverbial negatif di awal kalimat ("Never I have seen" adalah keliru).', 'Never have I encountered such a complex case.', 'Belum pernah saya menghadapi kasus serumit ini.', 'Not only did she lead the project, but she also mentored juniors.', 'Dia tidak hanya memimpin proyek, tetapi juga membimbing junior.'],
+      ['10.12', 'Ellipsis', 'Ellipsis menghilangkan bagian kata atau frasa yang sudah jelas dari konteks agar kalimat lebih ringkas, alami, dan tidak berulang.', ['Menghilangkan elemen berulang yang dapat dipahami konteks', 'Umum pada perbandingan, jawaban singkat, dan klausa paralel', 'Pertahankan kejelasan makna'], 'Menghilangkan kata yang justru diperlukan untuk membedakan makna atau menghindari ambiguitas.', 'She can join us today, and he can [join us] tomorrow.', 'Dia bisa bergabung dengan kita hari ini, dan dia (laki-laki) bisa besok.', 'While [she was] waiting, she checked her notes.', 'Sambil menunggu, dia memeriksa catatannya.'],
+      ['10.13', 'Parallel Structure', 'Parallel structure menyamakan bentuk gramatikal pada unsur yang setara dalam daftar atau pasangan korelatif (not only... but also, both... and, either... or, neither... nor).', ['Samakan bentuk: noun dengan noun, verb dengan verb, frasa dengan frasa', 'Sejajarkan posisi setelah pasangan korelatif', 'Meningkatkan ritme dan keterbacaan'], 'Mencampur bentuk tidak sejajar, seperti "likes swimming, running, and to hike" (seharusnya "hiking").', 'The role requires analytical thinking, clear writing, and strong teamwork.', 'Peran ini menuntut pemikiran analitis, tulisan yang jelas, dan kerja sama tim yang kuat.', 'She is both fluent in English and skilled in data analysis.', 'Dia fasih berbahasa Inggris sekaligus terampil dalam analisis data.'],
+      ['10.14', 'Advanced Determiners and Quantifiers', 'Determiner dan quantifier tingkat lanjut membedakan nuansa jumlah dan distribusi: few vs a few (countable), little vs a little (uncountable), each vs every, serta both, either, neither.', ['A few / A little: ada/cukup (positif) | Few / Little: sedikit/hampir tidak ada', 'Each: fokus individu | Every: fokus keseluruhan kelompok', 'Both (dua-duanya), Either (salah satu dari dua), Neither (tidak keduanya)'], 'Menyamakan "few" dengan "a few" atau "little" dengan "a little" padahal nuansanya berbeda.', 'A few participants asked thoughtful questions.', 'Beberapa peserta mengajukan pertanyaan yang bernas.', 'Neither option is ideal for our budget.', 'Kedua opsi tersebut tidak ideal untuk anggaran kita.']
+    ]
+  },
+  {
+    number: 11, title: 'Advanced Vocabulary and Expressions', shortTitle: 'Adv. Vocab',
+    levelTag: 'B2', cefrGroup: 'B2', levelLabel: 'B2 Upper Intermediate',
+    goal: 'Memahami nuansa makna, gaya bahasa (register), majas, serta kosakata idiomatis, akademik, dan profesional secara tepat.',
+    subs: [
+      ['11.1', 'Advanced Phrasal Verbs', 'Phrasal verbs tingkat lanjut seperti carry out, come up with, bring about, follow through, point out, dan rule out sering dipakai dalam diskusi analitis, proyek, dan laporan.', ['Carry out: melaksanakan | Come up with: mencetuskan', 'Bring about: menyebabkan/menghasilkan | Follow through: menuntaskan', 'Point out: menunjukkan | Rule out: mengesampingkan'], 'Memakai padanan yang terlalu umum atau tidak tepat dengan nuansa tindakan yang dimaksud.', 'The researchers carried out a six-month study.', 'Para peneliti melaksanakan studi selama enam bulan.', 'We cannot rule out technical delays yet.', 'Kami belum dapat mengesampingkan kemungkinan keterlambatan teknis.'],
+      ['11.2', 'Advanced Idioms', 'Idiom tingkat lanjut seperti bite the bullet, cut corners, on the fence, read between the lines, dan blow things out of proportion memperkaya ekspresi idiomatis dalam percakapan dan esai semi-formal.', ['Bite the bullet: menghadapi hal sulit dengan berani | Cut corners: memotong proses demi hemat', 'On the fence: bimbang | Read between the lines: menangkap makna tersirat', 'Blow things out of proportion: membesar-besarkan'], 'Menyisipkan idiom kasual ke dalam tulisan akademik atau dokumen resmi yang menuntut bahasa lugas.', 'Avoid cutting corners on safety testing.', 'Hindari memangkas langkah pada pengujian keselamatan.', 'Let’s not blow this minor issue out of proportion.', 'Jangan membesar-besarkan masalah kecil ini.'],
+      ['11.3', 'Proverbs', 'Proverbs adalah peribahasa tradisional yang merangkum nasihat atau kebijaksanaan hidup ("Actions speak louder than words", "A stitch in time saves nine", "Don’t judge a book by its cover", "Practice makes perfect").', ['Actions speak louder than words: tindakan lebih bermakna dari janji', 'A stitch in time saves nine: tangani masalah kecil sebelum membesar', 'Don’t judge a book by its cover: jangan menilai dari luar saja'], 'Mengutip peribahasa tanpa kaitan konteks yang pas dengan situasi yang dibahas.', 'Fixing the bug early is a stitch in time.', 'Memperbaiki bug sejak dini adalah langkah pencegahan tepat waktu.', 'Actions speak louder than words in leadership.', 'Tindakan berbicara lebih keras daripada kata-kata dalam kepemimpinan.'],
+      ['11.4', 'Slang and Informal Expressions', 'Slang dan ungkapan santai ("hang out", "my bad", "give it a shot", "hit me up", "no brainer") digunakan dalam obrolan kasual antarrekan sebaya atau media sosial.', ['Hang out: bersantai/berkumpul | My bad: maaf, salah saya', 'Give it a shot: mencoba | Hit me up: hubungi saya | No brainer: pilihan sangat jelas/mudah'], 'Memakai slang seperti "my bad" atau "hit me up" dalam email resmi kepada atasan atau klien eksternal.', 'My bad, I sent the wrong attachment.', 'Maaf, saya salah melampirkan file.', 'Accepting the scholarship was a no-brainer.', 'Menerima beasiswa itu adalah pilihan yang sangat jelas.'],
+      ['11.5', 'Formal and Informal Vocabulary', 'Membedakan kosakata kasual dan formal (ask for/request, find out/discover, put off/postpone, help/assist, buy/purchase, start/commence, get/obtain) membantu menyesuaikan gaya bahasa.', ['Kasual -> Formal: ask for -> request, find out -> discover', 'Put off -> postpone, help -> assist, buy -> purchase', 'Start -> commence, get -> obtain'], 'Mencampuradukkan kata sangat formal dan bahasa gaul dalam satu paragraf yang sama.', 'The seminar will commence at nine sharp.', 'Seminar akan dimulai tepat pukul sembilan.', 'Please contact support to obtain a receipt.', 'Silakan hubungi dukungan pelanggan untuk memperoleh tanda terima.'],
+      ['11.6', 'Academic Vocabulary', 'Kosakata akademik (analyze, evaluate, hypothesis, variable, correlation, significant, facilitate, constraint, implication, substantiate, synthesize) mendukung penulisan ilmiah dan analisis terstruktur.', ['Analisis & bukti: analyze, evaluate, substantiate, synthesize', 'Konsep & dampak: hypothesis, variable, correlation, significant, facilitate, constraint, implication'], 'Memakai istilah akademik secara kabur tanpa mendefinisikan atau menghubungkannya dengan bukti.', 'The study found a significant correlation between sleep and recall.', 'Studi tersebut menemukan korelasi signifikan antara tidur dan daya ingat.', 'Further research is needed to substantiate this claim.', 'Penelitian lanjutan diperlukan untuk menguatkan klaim ini.'],
+      ['11.7', 'Business Vocabulary', 'Kosakata bisnis dan manajemen (stakeholder, revenue, overhead, deliverable, bottleneck, ROI, alignment, scale up) mempermudah komunikasi kerja, perencanaan, dan pelaporan.', ['Perencanaan & tim: stakeholder, deliverable, alignment, scale up', 'Keuangan & proses: revenue, overhead, bottleneck, ROI', 'Bedakan revenue (pendapatan kotor) dari profit (laba bersih)'], 'Menyamakan "revenue" (total pendapatan usaha) dengan "profit" (keuntungan bersih setelah biaya).', 'We identified a bottleneck in the approval workflow.', 'Kami mengidentifikasi hambatan pada alur persetujuan.', 'Cross-team alignment is essential before scaling up.', 'Penyelarasan antartim sangat penting sebelum melakukan penskalaan.'],
+      ['11.8', 'Word Formation', 'Bahasa Inggris membentuk kata baru melalui derivation (imbuhan), compounding (gabungan kata), conversion/zero derivation (perpindahan kelas kata tanpa imbuhan), clipping (pemendekan), dan blending (peleburan).', ['Derivation: happy -> happiness | Compounding: notebook', 'Conversion: to email (dari noun) | Clipping: exam (examination) | Blending: brunch (breakfast + lunch)'], 'Menganggap setiap kata majemuk atau hasil peleburan mengikuti satu aturan tunggal.', 'They decided to brunch together after the seminar.', 'Mereka memutuskan menyantap brunch bersama setelah seminar.', 'We will email the updated schedule shortly.', 'Kami akan mengirimkan jadwal terbaru lewat email segera.'],
+      ['11.9', 'Connotation and Denotation', 'Denotation adalah makna literal/kamus suatu kata, sedangkan connotation adalah nuansa emosional atau asosiasi budaya yang menyertainya (misalnya thrifty vs stingy, curious vs nosy).', ['Denotation: makna kamus netral', 'Connotation: nuansa positif, netral, atau negatif (thrifty vs stingy, curious vs nosy)', 'Pilih kata sesuai nuansa yang ingin dibangun'], 'Menggunakan kata berkonotasi negatif ("stingy" atau "nosy") saat maksudnya memberi pujian atau apresiasi.', 'Being curious helps you learn, whereas being nosy crosses boundaries.', 'Bersifat ingin tahu membantu belajar, sedangkan bersikap kepo melewati batas.', 'She is thrifty and plans her budget wisely.', 'Dia hemat dan mengatur anggarannya dengan bijak.'],
+      ['11.10', 'Figurative Language', 'Figurative language memakai bahasa kiasan (simile, metaphor, personification, hyperbole, idiom) untuk menciptakan citra, emosi, atau penekanan makna.', ['Personification memberi sifat manusia pada benda/konsep', 'Hyperbole melebih-lebihkan untuk penekanan dramatis', 'Bantu pembaca membayangkan makna lebih hidup'], 'Menafsirkan majas hiperbola atau personifikasi secara harfiah.', 'Time seemed to race when the deadline approached.', 'Waktu seolah melesat ketika tenggat waktu mendekat.', 'I have told you a thousand times to save your work.', 'Saya sudah memberitahumu berkali-kali untuk menyimpan pekerjaanmu.'],
+      ['11.11', 'Metaphors and Similes', 'Simile membandingkan dua hal secara eksplisit memakai "like" atau "as... as", sedangkan metaphor menyatakannya secara implisit ("X is Y").', ['Simile: perbandingan eksplisit dengan like / as... as', 'Metaphor: penyamaan langsung/implisit tanpa like/as', 'Keduanya menyoroti kemiripan sifat tertentu'], 'Tertukar menyebut perbandingan langsung tanpa "like/as" sebagai simile.', 'Simile: He fought like a lion. | Metaphor: Her voice is velvet.', 'Simile: Dia berjuang bagai singa. | Metaphor: Suaranya selembut beludru.', 'The instructions were as clear as crystal.', 'Instruksinya sejernih kristal.'],
+      ['11.12', 'Commonly Confused Words', 'Pasangan kata yang sering tertukar meliputi affect (verb memengaruhi) vs effect (noun dampak/hasil), accept (menerima) vs except (kecuali), principal (kepala/utama) vs principle (prinsip), complement (melengkapi) vs compliment (memuji), dan lose (kehilangan/kalah) vs loose (longgar).', ['Affect (verb) vs Effect (noun) | Accept vs Except', 'Principal vs Principle | Complement vs Compliment', 'Lose (kehilangan) vs Loose (longgar/tidak ketat)'], 'Menulis "loose" saat maksudnya kehilangan ("lose"), atau "effect" saat membutuhkan verb ("affect").', 'Noise pollution can negatively affect concentration.', 'Polusi suara dapat memengaruhi konsentrasi secara negatif.', 'She stood by her principles despite pressure.', 'Dia berpegang pada prinsipnya meski mendapat tekanan.'],
+      ['11.13', 'Nuance in Vocabulary', 'Nuance membedakan kata-kata berdekatan berdasarkan intensitas, sikap, atau cara tindakan (ask/request/demand/plead, look/glance/stare/gaze, walk/stroll/stride/limp).', ['Meminta: ask, request, demand, plead', 'Melihat: look, glance, stare, gaze | Berjalan: walk, stroll, stride, limp', 'Pilih kata paling presisi untuk adegan atau argumen'], 'Memakai kata berintensitas tinggi seperti "demand" saat maksudnya sekadar meminta dengan sopan.', 'He glanced at his watch and stood up.', 'Dia melirik jam tangannya lalu berdiri.', 'They strolled along the quiet promenade.', 'Mereka berjalan santai menyusuri jalur pejalan kaki yang tenang.'],
+      ['11.14', 'Register and Context', 'Register menyesuaikan pilihan kata, tata bahasa, dan nada komunikasi dengan audiens, tujuan, saluran/medium, serta hubungan sosial.', ['Pertimbangkan siapa pembaca/pendengar dan tujuannya', 'Sesuaikan tingkat formalitas dengan situasi', 'Jaga konsistensi gaya dari awal hingga akhir'], 'Memakai gaya percakapan santai dalam pengajuan resmi atau sebaliknya.', 'Could you please confirm your availability for Thursday’s review?', 'Bisakah Anda mengonfirmasi ketersediaan Anda untuk tinjauan hari Kamis?', 'Hey, are you free to hop on a quick call?', 'Hei, apa kamu luang untuk panggilan singkat?']
+    ]
+  },
+  {
+    number: 12, title: 'English Skills Development', shortTitle: 'Skills Dev.',
+    levelTag: 'B2', cefrGroup: 'B2', levelLabel: 'B2 Upper Intermediate',
+    goal: 'Mengintegrasikan keterampilan membaca, menyimak, berbicara, dan menulis serta pelafalan tingkat lanjut untuk komunikasi yang efektif dan luwes.',
+    subs: [
+      ['12.1', 'Reading Comprehension', 'Pemahaman bacaan yang kuat melibatkan penangkapan ide pokok, detail pendukung, relasi logis antarbagian, serta penyimpulan makna tersirat (inference).', ['Temukan gagasan utama tiap paragraf', 'Hubungkan bukti pendukung dengan klaim penulis', 'Bedakan fakta tersurat dari inferensi tersirat'], 'Menyimpulkan hal yang tidak didukung bukti teks atau melewatkan kata pembatas seperti "sometimes" atau "primarily".', 'The passage implies that early intervention reduces costs.', 'Teks tersebut menyiratkan bahwa intervensi dini menekan biaya.', 'Supporting examples clarify how the model works.', 'Contoh pendukung memperjelas cara kerja model tersebut.'],
+      ['12.2', 'Skimming and Scanning', 'Skimming adalah membaca cepat menyeluruh untuk menangkap gambaran besar/ide pokok, sedangkan scanning adalah memindai cepat untuk mencari informasi spesifik (angka, nama, istilah).', ['Skimming: baca judul, awal/akhir paragraf untuk inti', 'Scanning: cari kata kunci, angka, atau tanggal spesifik', 'Pilih teknik sesuai tujuan membaca'], 'Membaca setiap kata secara lambat saat hanya perlu mencari satu angka atau menentukan topik umum teks.', 'Skim the article first to check its main argument.', 'Pindai garis besar artikel terlebih dahulu untuk memeriksa argumen utamanya.', 'Scan the schedule for the afternoon session time.', 'Cari cepat pada jadwal untuk jam sesi siang.'],
+      ['12.3', 'Critical Reading', 'Critical reading menilai kualitas klaim, kekuatan bukti, asumsi tersembunyi, potensi bias, serta perspektif yang belum terwakili dalam teks.', ['Evaluasi bukti dan keabsahan penalaran', 'Identifikasi asumsi dan bias penulis', 'Perhatikan apa yang tidak dibahas'], 'Menerima setiap pernyataan tercetak sebagai kebenaran mutlak tanpa memeriksa bukti.', 'The argument relies on an untested assumption.', 'Argumen tersebut bergantung pada asumsi yang belum teruji.', 'The sample size limits how broadly we can generalize.', 'Ukuran sampel membatasi sejauh mana kita dapat menggeneralisasi.'],
+      ['12.4', 'Listening for Details', 'Menyimak detail melatih ketangkapan terhadap angka, waktu, nama, pengecualian, dan ralat informasi yang sering disampaikan setelah informasi awal.', ['Waspadai koreksi atau pengecualian ("actually", "except")', 'Catat angka, satuan, dan ejaan nama penting', 'Fokus pada kata kunci bertekanan'], 'Berhenti menyimak setelah mendengar angka pertama padahal pembicara mengoreksinya di kalimat berikutnya.', 'The workshop starts at nine, not eight thirty.', 'Lokakarya dimulai pukul sembilan, bukan delapan tiga puluh.', 'All sessions are online except the Friday panel.', 'Semua sesi berlangsung daring kecuali panel hari Jumat.'],
+      ['12.5', 'Understanding Different Accents', 'Memahami beragam aksen global (American, British, Australian, dll.) membantu beradaptasi dengan variasi vokal, pelafalan /r/ (rhoticity), dan kosakata regional.', ['Kenali variasi vokal dan pelafalan bunyi akhir', 'Perhatikan rhoticity (pengucapan /r/ jelas vs non-rhotic)', 'Gunakan konteks kalimat untuk memperjelas bunyi asing'], 'Merasa bingung hanya karena pelafalan vokal atau bunyi /r/ berbeda dari satu aksen standar.', 'Accents vary across regions without reducing intelligibility.', 'Aksen bervariasi antarwilayah tanpa mengurangi keterpahaman.', 'Context helps when an unfamiliar accent is used.', 'Konteks membantu ketika aksen yang kurang familiar digunakan.'],
+      ['12.6', 'Understanding Natural Speech', 'Ucapan alami menggunakan weak forms pada kata fungsi, tempo mengalir, penekanan pada content words, dan dapat dilatih lewat teknik shadowing.', ['Content words (noun, verb, adj, adv) cenderung ditekankan', 'Function words (to, for, and, can) sering melemah', 'Shadowing: tirukan ucapan penutur asli hampir bersamaan'], 'Mengucapkan setiap kata fungsi dengan tekanan penuh dan kaku seperti membaca daftar kata terpisah.', 'Shadowing short clips improves rhythm and listening speed.', 'Teknik shadowing pada klip pendek meningkatkan ritme dan kecepatan menyimak.', 'Natural speech blends words smoothly in context.', 'Ucapan alami menyatukan kata dengan lancar dalam konteks.'],
+      ['12.7', 'Connected Speech', 'Connected speech mencakup linking (penyambungan bunyi), assimilation (penyesuaian bunyi berdekatan), elision (penghilangan bunyi tertentu), dan intrusion (penyisipan bunyi transisi) dalam ucapan berangkai.', ['Linking: sambungkan konsonan akhir ke vokal awal', 'Assimilation & Elision: penyesuaian/penghilangan bunyi cepat', 'Intrusion: bunyi transisi alami antarkata'], 'Mengira penutur asli menelan kata secara acak padahal mengikuti pola bunyi ucapan berangkai.', 'In fast speech, "want to" often sounds like "wanna".', 'Dalam ucapan cepat, "want to" sering terdengar menyatu.', 'Linking final consonants to vowels makes speech smoother.', 'Menyambungkan konsonan akhir ke vokal membuat ucapan lebih halus.'],
+      ['12.8', 'Advanced Pronunciation', 'Pelafalan tingkat lanjut melatih ketepatan vokal dan konsonan seperti /æ/, /ɪ/ vs /iː/, /θ/, /ð/, /ʃ/, /ʒ/, serta kejelasan artikulasi akhir.', ['Bedakan vokal pendek /ɪ/ (ship) dan panjang /iː/ (sheep)', 'Latih konsonan /θ/ (think) dan /ð/ (this)', 'Jaga kejelasan konsonan akhir'], 'Menyamakan bunyi /ɪ/ dan /iː/ atau mengganti /θ/ dan /ð/ dengan bunyi lain yang mengubah makna.', 'Thin and tin differ in their initial consonant sound.', 'Thin dan tin berbeda pada bunyi konsonan awalnya.', 'Clear ending consonants improve listener comprehension.', 'Konsonan akhir yang jelas meningkatkan pemahaman pendengar.'],
+      ['12.9', 'Word Stress and Sentence Stress', 'Word stress menempatkan tekanan pada suku kata tertentu (termasuk perubahan fungsi seperti PRE-sent noun vs pre-SENT verb), sedangkan sentence stress menonjolkan kata kunci makna.', ['Word stress: PRE-sent (kata benda) vs pre-SENT (kata kerja)', 'Sentence stress mengubah fokus informasi kalimat', 'Tekanan yang tepat memperjelas maksud utama'], 'Menempatkan tekanan suku kata pada posisi yang keliru sehingga pendengar sulit mengenali kata.', 'We will pre-SENT the new product at the event.', 'Kami akan mempresentasikan produk baru itu di acara tersebut.', 'Stressing "she" highlights who did the action.', 'Menekankan "she" menyoroti siapa yang melakukan tindakan.'],
+      ['12.10', 'Intonation and Rhythm', 'Intonasi (falling vs rising) menandai sikap, kepastian, atau jenis pertanyaan, sedangkan bahasa Inggris berirama stress-timed dengan jarak relatif antar-kata bertekanan.', ['Falling intonation: pernyataan tegas, perintah, WH-question', 'Rising intonation: pertanyaan konfirmasi / ketidakpastian', 'Jaga ritme tekanan yang stabil'], 'Memakai intonasi datar sepanjang kalimat sehingga nuansa pertanyaan atau penekanan kurang terasa.', 'Your flight is on Tuesday, isn’t it?', 'Penerbanganmu hari Selasa, bukan?', 'Falling pitch at the end signals a complete statement.', 'Nada menurun di akhir menandakan pernyataan lengkap.'],
+      ['12.11', 'Presentation Skills', 'Presentasi yang efektif memiliki pembuka (hook), peta bahasan (roadmap), isi bertransisi jelas, serta ringkasan dan sesi tanya jawab yang terarah.', ['Pembuka menarik -> Peta bahasan -> Poin utama -> Penutup & Q&A', 'Gunakan kalimat transisi antarbagian', 'Jaga slide tetap ringkas'], 'Langsung masuk ke detail teknis tanpa memberi gambaran struktur presentasi.', 'Today I’ll cover three main drivers behind this trend.', 'Hari ini saya akan membahas tiga pendorong utama di balik tren ini.', 'To wrap up, here are the two key takeaways.', 'Sebagai penutup, berikut dua poin utama yang dapat dibawa pulang.'],
+      ['12.12', 'Public Speaking', 'Berbicara di depan umum menuntut proyeksi suara yang cukup, jeda strategis, kontak mata/keterhubungan dengan audiens, serta tempo yang terkendali.', ['Proyeksi suara jelas dan tenang', 'Gunakan jeda singkat sebelum poin penting', 'Hindari berbicara terlalu cepat saat gugup'], 'Berbicara terburu-buru karena gugup sehingga artikulasi menjadi kurang jelas.', 'A brief pause gives the audience time to absorb a key idea.', 'Jeda singkat memberi audiens waktu menyerap gagasan utama.', 'Speak clearly to the back row of the room.', 'Berbicaralah dengan jelas hingga ke baris belakang ruangan.'],
+      ['12.13', 'Debate and Discussion', 'Dalam debat dan diskusi, susun klaim yang jelas, alasan, dan bukti, lalu tanggapi argumen lawan (rebuttal) secara santun namun terarah.', ['Klaim -> Alasan -> Bukti', 'Tanggapi gagasan lawan, bukan menyerang pribadi', 'Akui batas argumen bila perlu'], 'Membantah tanpa menunjukkan kelemahan logika atau bukti pada argumen lawan.', 'While that point sounds plausible, recent data suggests otherwise.', 'Meskipun poin itu terdengar masuk akal, data terbaru menunjukkan sebaliknya.', 'Let’s examine the evidence behind that claim.', 'Mari kita periksa bukti di balik klaim tersebut.'],
+      ['12.14', 'Interview Skills', 'Menjawab pertanyaan wawancara secara terstruktur—seperti kerangka STAR (Situation, Task, Action, Result)—membantu jawaban tetap relevan, ringkas, dan berbasis pengalaman nyata.', ['STAR: Situation, Task, Action, Result', 'Fokus pada peran dan tindakan spesifik Anda', 'Hubungkan pengalaman dengan kebutuhan peran'], 'Menjawab terlalu melebar tanpa menonjolkan hasil nyata dari tindakan yang dilakukan.', 'In my previous role, I streamlined the weekly reporting process.', 'Di peran saya sebelumnya, saya merampingkan proses pelaporan mingguan.', 'As a result, turnaround time dropped by two days.', 'Hasilnya, waktu penyelesaian berkurang dua hari.']
+    ]
+  },
+  {
+    number: 13, title: 'Advanced Reading and Writing', shortTitle: 'Adv. Read/Write',
+    levelTag: 'C1', cefrGroup: 'C1–C2', levelLabel: 'C1–C2 Advanced',
+    goal: 'Menghasilkan berbagai genre tulisan, esai, dokumen profesional, dan analisis kritis yang koheren, presisi, serta sesuai kaidah akademik maupun praktis.',
+    subs: [
+      ['13.1', 'Descriptive Writing', 'Descriptive writing menghadirkan detail indrawi (penglihatan, pendengaran, penciuman, peraba, pengecapan) dan tata letak ruang yang hidup sehingga pembaca seolah berada di lokasi.', ['Libatkan detail sensorik dan relasi ruang', 'Pilih kata sifat dan kata kerja yang spesifik', 'Susun deskripsi secara spasial yang teratur'], 'Menumpuk kata sifat klise tanpa memberi gambaran konkret yang dapat dibayangkan.', 'Morning sunlight filtered through the tall glass windows.', 'Cahaya matahari pagi menembus jendela-jendela kaca yang tinggi.', 'The aroma of roasted beans filled the quiet cafe.', 'Aroma biji panggang memenuhi kafe yang tenang itu.'],
+      ['13.2', 'Narrative Writing', 'Narrative writing membangun cerita melalui alur (eksposisi, konflik, klimaks, resolusi), tokoh, latar, dan sudut pandang yang konsisten.', ['Unsur: plot, tokoh, latar, konflik, klimaks, resolusi', 'Jaga konsistensi sudut pandang dan tense naratif', 'Bangun ketegangan menuju titik balik'], 'Memunculkan konflik dan penyelesaian terlalu terburu-buru tanpa perkembangan yang wajar.', 'Just as she reached the platform, the doors began to close.', 'Tepat saat dia tiba di peron, pintu-pintu mulai menutup.', 'That unexpected delay forced a completely different plan.', 'Penundaan tak terduga itu memaksa rencana yang sama sekali berbeda.'],
+      ['13.3', 'Recount Writing', 'Recount writing menceritakan kembali peristiwa atau pengalaman nyata secara kronologis sesuai urutan kejadian.', ['Urutan kronologis waktu yang jelas', 'Penanda urutan: first, subsequently, meanwhile, finally', 'Fokus pada peristiwa nyata yang dialami/diamati'], 'Mengacaukan urutan kronologis peristiwa sehingga alur kejadian membingungkan.', 'First, we registered at the desk; then we toured the lab.', 'Pertama, kami mendaftar di meja registrasi; lalu kami meninjau laboratorium.', 'The field trip concluded with a group reflection.', 'Kunjungan lapangan ditutup dengan refleksi kelompok.'],
+      ['13.4', 'Expository Writing', 'Expository writing menjelaskan konsep, proses, klasifikasi, atau hubungan sebab-akibat secara informatif, objektif, dan jelas.', ['Bersifat informatif dan eksplanatif, bukan sekadar opini', 'Gunakan struktur logis (proses, sebab-akibat, perbandingan)', 'Definisi dan contoh memperjelas konsep'], 'Mencampur penjelasan informatif dengan ajakan persuasif emosional yang tidak relevan.', 'Caching stores frequently accessed data to reduce latency.', 'Caching menyimpan data yang sering diakses untuk mengurangi latensi.', 'Three factors drive the shift toward digital payments.', 'Tiga faktor mendorong peralihan menuju pembayaran digital.'],
+      ['13.5', 'Argumentative Writing', 'Argumentative writing membangun posisi yang jelas melalui tesis, alasan, dan bukti, sekaligus menimbang counterargument dan menyanggahnya (refutation) secara rasional.', ['Tesis jelas -> Argumen & bukti -> Counterargument & refutation', 'Tanggapi keberatan terkuat secara adil', 'Jaga nada analitis dan berbasis bukti'], 'Mengabaikan counterargument atau menyanggahnya dengan nada meremehkan.', 'Critics argue that automation reduces entry-level roles, yet retraining programs can offset this.', 'Pengkritik berpendapat otomatisasi mengurangi peran pemula, namun program pelatihan ulang dapat mengimbanginya.', 'Empirical evidence supports the effectiveness of spaced review.', 'Bukti empiris mendukung efektivitas ulasan berjarak.'],
+      ['13.6', 'Persuasive Writing', 'Persuasive writing berupaya memengaruhi sikap atau tindakan pembaca melalui paduan logika, nilai bersama, bahasa yang menggugah, dan call to action yang jelas.', ['Padukan logika, nilai, dan kredibilitas', 'Akhiri dengan ajakan bertindak (call to action) yang spesifik', 'Sesuaikan dengan audiens sasaran'], 'Mengandalkan retorika kosong tanpa alasan yang meyakinkan bagi pembaca.', 'Small daily habits compound into meaningful long-term change.', 'Kebiasaan kecil harian berakumulasi menjadi perubahan jangka panjang yang berarti.', 'Join the workshop this Friday to build practical skills.', 'Ikuti lokakarya Jumat ini untuk membangun keterampilan praktis.'],
+      ['13.7', 'Paragraph Development', 'Paragraf yang baik memiliki satu topic sentence (gagasan pokok), supporting sentences (penjelasan, bukti, contoh), dan kalimat penutup/transisi yang menyatu.', ['Satu paragraf = satu gagasan pokok', 'Supporting sentences menopang topic sentence', 'Pastikan alur kalimat saling menguatkan'], 'Memasukkan dua gagasan pokok yang berbeda dalam satu paragraf sehingga fokusnya terpecah.', 'Clear documentation speeds up onboarding for new members.', 'Dokumentasi yang jelas mempercepat orientasi bagi anggota baru.', 'For instance, step-by-step setup guides reduce routine questions.', 'Sebagai contoh, panduan penyiapan langkah demi langkah mengurangi pertanyaan rutin.'],
+      ['13.8', 'Essay Writing', 'Struktur esai mencakup pendahuluan (hook, konteks, thesis statement), body paragraphs yang terfokus, dan penutup yang menyintesiskan gagasan utama.', ['Pendahuluan: hook, konteks, thesis statement', 'Body: masing-masing mengulas satu aspek tesis', 'Penutup: sintesis makna dan implikasi'], 'Menulis thesis statement yang terlalu kabur atau tidak selaras dengan isi body paragraphs.', 'This essay examines how hybrid learning reshapes student autonomy.', 'Esai ini mengkaji bagaimana pembelajaran hibrida membentuk ulang kemandirian mahasiswa.', 'Taken together, these findings highlight the need for flexible curricula.', 'Secara keseluruhan, temuan ini menyoroti perlunya kurikulum yang fleksibel.'],
+      ['13.9', 'Academic Writing', 'Academic writing menggunakan gaya formal, objektif, terstruktur, dan berbasis bukti, sambil menghindari kontraksi (don’t, can’t) serta bahasa terlalu kolokial.', ['Gunakan bentuk penuh (do not, cannot) dan istilah tepat', 'Sandarkan klaim pada data, teori, atau rujukan', 'Pertahankan ketepatan dan kerangka objektif'], 'Memakai kontraksi atau ungkapan percakapan santai dalam naskah akademik formal.', 'The findings do not support the initial hypothesis.', 'Temuan tersebut tidak mendukung hipotesis awal.', 'Previous studies have demonstrated similar patterns.', 'Studi-studi sebelumnya telah menunjukkan pola yang serupa.'],
+      ['13.10', 'Formal Letter Writing', 'Surat resmi memperhatikan format baku, kejelasan maksud, serta salam pembuka dan penutup yang sesuai (umumnya "Yours sincerely" bila nama penerima diketahui dan "Yours faithfully" bila memakai "Dear Sir/Madam").', ['Struktur jelas, sopan, dan langsung pada tujuan', 'Yours sincerely (nama penerima disebut) vs Yours faithfully (Dear Sir/Madam)', 'Periksa kembali data, tanggal, dan lampiran'], 'Menukar penggunaan "Yours sincerely" dan "Yours faithfully" atau menulis surat resmi dengan gaya terlalu santai.', 'I am writing to request confirmation of my interview schedule.', 'Saya menulis untuk meminta konfirmasi jadwal wawancara saya.', 'Yours sincerely, [Name]', 'Hormat saya, [Nama]'],
+      ['13.11', 'Professional Email Writing', 'Email profesional efektif memiliki subjek yang spesifik, isi ringkas dan mudah dipindai, serta call to action yang eksplisit.', ['Subjek informatif dan jelas', 'Paragraf pendek + poin bila perlu', 'Nyatakan langkah atau tenggat yang diharapkan'], 'Menulis subjek kosong/umum atau menyembunyikan tindakan yang diminta di tengah paragraf panjang.', 'Subject: Budget Revision — Q1 Marketing Plan', 'Subjek: Revisi Anggaran — Rencana Pemasaran Q1', 'Please share your feedback by Wednesday at 3:00 PM.', 'Mohon bagikan masukan Anda paling lambat Rabu pukul 15.00.'],
+      ['13.12', 'Report Writing', 'Report writing menyajikan temuan faktual, analisis objektif, dan rekomendasi terstruktur untuk membantu pengambilan keputusan.', ['Bagian jelas: tujuan, temuan/data, analisis, rekomendasi', 'Pisahkan fakta teramati dari interpretasi', 'Rekomendasi harus konkret dan dapat ditindaklanjuti'], 'Mencampur asumsi pribadi ke dalam bagian temuan data objektif.', 'Survey results indicate that response times improved by 25%.', 'Hasil survei menunjukkan waktu respons membaik sebesar 25%.', 'We recommend automating routine status reminders.', 'Kami menyarankan pengotomatisan pengingat status rutin.'],
+      ['13.13', 'Summary Writing', 'Summary writing menyaring ide pokok teks secara ringkas, akurat, dan objektif tanpa menambahkan opini pribadi atau detail remeh.', ['Tangkap inti gagasan dan struktur utama teks', 'Ringkas dengan kata-kata sendiri secara objektif', 'Jangan menyisipkan pendapat baru'], 'Menyalin kalimat utuh terlalu banyak atau menambahkan komentar pribadi ke dalam ringkasan.', 'The author argues that early literacy shapes long-term academic outcomes.', 'Penulis berpendapat bahwa literasi awal membentuk capaian akademik jangka panjang.', 'In summary, the report outlines three practical cost controls.', 'Singkatnya, laporan tersebut menguraikan tiga pengendalian biaya praktis.'],
+      ['13.14', 'Paraphrasing', 'Paraphrasing mengungkapkan ulang gagasan dengan kata dan struktur kalimat berbeda namun tetap setia pada makna aslinya, serta menghindari patchwriting.', ['Ubah struktur kalimat dan diksi secara alami', 'Pertahankan makna inti secara akurat', 'Hindari sekadar mengganti satu-dua kata (patchwriting)'], 'Mengganti beberapa kata saja sambil mempertahankan susunan kalimat persis seperti sumber asli.', 'Original: Traffic congestion delays commuters. -> Paraphrase: Commuters face longer travel times due to heavy traffic.', 'Asli: Kemacetan lalu lintas memperlambat komuter. -> Parafrasa: Komuter menghadapi waktu tempuh lebih lama akibat lalu lintas padat.', 'Accurate paraphrasing preserves the original meaning without distortion.', 'Parafrasa yang akurat mempertahankan makna asli tanpa distorsi.'],
+      ['13.15', 'Research Paper Writing', 'Sistematika karya ilmiah umumnya meliputi Abstract, Introduction, Literature Review, Methodology, Results, Discussion, Conclusion, dan References dengan alur argumentatif yang runtut.', ['IMRaD + Abstract, Literature Review, Conclusion, References', 'Setiap bagian memiliki fungsi metodologis yang jelas', 'Konsisten pada gaya sitasi yang ditetapkan'], 'Meletakkan interpretasi spekulatif di bagian Results atau mengulang isi Introduction secara mentah di Conclusion.', 'The methodology section details participant selection and data collection.', 'Bagian metodologi merinci pemilihan partisipan dan pengumpulan data.', 'The discussion interprets the results in light of prior literature.', 'Bagian pembahasan menafsirkan hasil berdasarkan literatur sebelumnya.'],
+      ['13.16', 'Coherence and Cohesion', 'Coherence adalah keterpaduan logis makna dan alur gagasan, sedangkan cohesion adalah piranti bahasa (referensi, konjungsi, transisi, kata kunci berulang) yang menyambungkan kalimat.', ['Coherence: alur logika gagasan | Cohesion: tautan linguistik', 'Gunakan transisi yang mencerminkan relasi makna tepat', 'Pastikan rujukan kata ganti jelas'], 'Menaburkan kata penghubung seperti "however" atau "therefore" tanpa hubungan logika yang sesuai.', 'Consequently, the team adjusted the rollout schedule.', 'Akibatnya, tim menyesuaikan jadwal peluncuran.', 'This shift addresses both capacity limits and user feedback.', 'Perubahan ini menjawab batas kapasitas sekaligus umpan balik pengguna.'],
+      ['13.17', 'Critical Analysis', 'Critical analysis menguraikan dan menilai kekuatan, bukti, asumsi, kelemahan, serta implikasi suatu teks, kebijakan, atau argumen secara seimbang dan beralasan.', ['Uraikan klaim utama dan struktur argumen', 'Nilai kekuatan bukti, keterbatasan, dan implikasinya', 'Pertahankan sikap analitis yang adil'], 'Hanya meringkas isi teks tanpa mengevaluasi kualitas argumen dan implikasinya.', 'While the study highlights correlation, it does not establish causation.', 'Meskipun studi menyoroti korelasi, studi tersebut tidak membuktikan sebab-akibat.', 'Addressing these limitations would strengthen future conclusions.', 'Mengatasi keterbatasan ini akan memperkuat kesimpulan pada penelitian mendatang.']
+    ]
+  },
+  {
+    number: 14, title: 'Advanced Linguistics and Communication', shortTitle: 'Adv. Linguistics',
+    levelTag: 'C1', cefrGroup: 'C1–C2', levelLabel: 'C1–C2 Advanced',
+    goal: 'Memahami prinsip ilmiah di balik bunyi, bentuk kata, sintaksis, makna, konteks sosial, wacana, dan retorika bahasa Inggris.',
+    subs: [
+      ['14.1', 'Phonetics', 'Phonetics mempelajari produksi fisik bunyi bahasa (articulatory phonetics), sifat gelombang bunyi (acoustic phonetics), dan penerimaan bunyi oleh pendengar (auditory phonetics).', ['Articulatory: tempat & cara artikulasi (bibir, lidah, pita suara)', 'Acoustic: karakteristik fisik bunyi | Auditory: persepsi pendengar', 'Membantu memahami perbedaan bunyi secara objektif'], 'Menyamakan bunyi huruf dalam ejaan dengan bunyi artikulasi aktual.', '/p/ is voiceless bilabial, whereas /b/ is voiced bilabial.', '/p/ adalah konsonan bilabial tak bersuara, sedangkan /b/ bersuara.', 'Articulatory phonetics describes how speech organs shape sounds.', 'Fonetik artikulatoris menjelaskan bagaimana organ bicara membentuk bunyi.'],
+      ['14.2', 'Phonology', 'Phonology mengkaji sistem bunyi suatu bahasa, termasuk phoneme (pembeda makna), allophone (varian bunyi sesuai lingkungan), suku kata, dan pola tekanan.', ['Phoneme: unit bunyi pembeda makna | Allophone: varian kontekstual', 'Pola suku kata dan tekanan memengaruhi struktur kata', 'Tiap bahasa memiliki aturan distribusi bunyi sendiri'], 'Menganggap variasi pengucapan allophone selalu mengubah makna kata seperti phoneme.', 'Aspiration of /p/ in "pin" is an allophonic variation in English.', 'Aspirasi /p/ pada "pin" adalah variasi alofonik dalam bahasa Inggris.', 'Phonological rules govern permissible sound combinations.', 'Aturan fonologis mengatur kombinasi bunyi yang diperkenankan.'],
+      ['14.3', 'International Phonetic Alphabet (IPA)', 'IPA adalah sistem notasi fonetik standar internasional yang memberi satu simbol bagi tiap bunyi spesifik sehingga pelafalan dapat dirujuk secara presisi.', ['Membantu membaca panduan pelafalan kamus secara akurat', 'Membedakan vokal dan konsonan lintas aksen', 'Mengurangi ketergantungan pada ejaan yang tidak konsisten'], 'Membaca simbol IPA seolah huruf alfabet biasa tanpa mencocokkannya dengan nilai bunyinya.', 'The IPA transcription of "thought" is /θɔːt/.', 'Transkripsi IPA untuk "thought" adalah /θɔːt/.', 'Checking IPA entries clarifies tricky vowel qualities.', 'Memeriksa entri IPA memperjelas kualitas vokal yang rumit.'],
+      ['14.4', 'Morphology', 'Morphology menganalisis struktur internal kata dan morpheme (unit bermakna terkecil): free vs bound morpheme serta derivational vs inflectional morphemes.', ['Free morpheme: dapat berdiri sendiri (book) | Bound: harus terikat (-s, un-)', 'Derivational: membentuk kata/kelas baru | Inflectional: gramatikal (jamak, tense)', 'Memudahkan menebak makna kata turunan'], 'Menyamakan fungsi derivational morpheme dengan inflectional morpheme.', 'Un- is a bound derivational prefix in "unfair".', 'Un- adalah awalan derivasional terikat pada "unfair".', 'The plural -s in "books" is an inflectional morpheme.', 'Akhiran jamak -s pada "books" adalah morfem infleksional.'],
+      ['14.5', 'Syntax', 'Syntax membahas kaidah penyusunan kata menjadi frasa, klausa, dan kalimat yang gramatikal serta hubungan struktural antarunsur.', ['Kata membentuk frasa -> klausa -> kalimat', 'Urutan dan fungsi struktural menentukan makna gramatikal', 'Menjelaskan mengapa kalimat tertentu sah atau tidak sah'], 'Mengabaikan peran struktural dan mengandalkan urutan kata mentah saja.', 'Syntax explains how words group into constituents.', 'Sintaksis menjelaskan bagaimana kata berkelompok menjadi konstituen.', 'Ambiguity can arise from two possible syntactic groupings.', 'Ambiguitas dapat muncul dari dua kemungkinan pengelompokan sintaksis.'],
+      ['14.6', 'Semantics', 'Semantics mempelajari makna literal/konseptual kata dan kalimat, termasuk synonymy, antonymy, polysemy (satu kata bermakna terkait), entailment, dan presupposition.', ['Polysemy: satu bentuk dengan makna terkait (head of a team / head)', 'Entailment: implikasi logis wajib | Presupposition: pranggapan latar', 'Membedakan makna konseptual dari konteks pemakaian'], 'Menyamakan polysemy (makna terkait) dengan kebetulan homonimi yang tidak terkait.', 'Polysemy links related senses of a single lexical item.', 'Polisemi menghubungkan makna-makna terkait dari satu butir leksikal.', '"She stopped smoking" presupposes she used to smoke.', '"Dia berhenti merokok" mengandaikan sebelumnya dia merokok.'],
+      ['14.7', 'Pragmatics', 'Pragmatics mengkaji makna berdasarkan konteks situasi, speech acts (tindakan lewat ujaran seperti meminta/berjanji), implicature (makna tersirat), dan strategi kesopanan.', ['Makna kontekstual melampaui arti harfiah kamus', 'Implicature: makna tersirat yang ditangkap pendengar', 'Kesopanan menyesuaikan jarak dan relasi sosial'], 'Menafsirkan ujaran tidak langsung secara harfiah kaku sehingga melewatkan maksud sebenarnya.', '"It’s quite cold near the window" can imply closing it.', '"Di dekat jendela cukup dingin" dapat menyiratkan permintaan menutupnya.', 'Pragmatics accounts for speaker intention in context.', 'Pragmatik memperhitungkan maksud penutur dalam konteks.'],
+      ['14.8', 'Sociolinguistics', 'Sociolinguistics menelaah hubungan antara bahasa dan masyarakat, seperti dialek regional, variasi sosial, register, dan code-switching (alih kode).', ['Variasi bahasa mencerminkan latar sosial, wilayah, dan situasi', 'Code-switching: peralihan bahasa/variasi dalam interaksi', 'Menghargai variasi bahasa secara objektif'], 'Menganggap variasi dialek atau register tertentu sebagai bentuk bahasa yang "rusak" secara sosial.', 'Code-switching often signals shifts in topic or rapport.', 'Alih kode sering menandakan pergeseran topik atau keakraban.', 'Social context shapes how speakers choose expressions.', 'Konteks sosial membentuk cara penutur memilih ungkapan.'],
+      ['14.9', 'Discourse Analysis', 'Discourse analysis menganalisis satuan bahasa yang lebih luas dari satu kalimat—seperti pergiliran bicara, pembingkaian (framing), kohesi, dan pola wacana.', ['Mengkaji pola interaksi, struktur teks, dan pembingkaian', 'Memperhatikan bagaimana gagasan dibangun di sepanjang wacana', 'Berguna untuk membaca teks media, pidato, dan wawancara'], 'Menganalisis kalimat secara terpisah tanpa melihat perannya dalam keseluruhan teks.', 'Framing shapes which aspects of an event receive attention.', 'Pembingkaian membentuk aspek peristiwa mana yang mendapat perhatian.', 'Turn-taking patterns reveal how conversations are managed.', 'Pola pergiliran bicara menunjukkan cara percakapan dikelola.'],
+      ['14.10', 'Rhetorical Devices', 'Rhetorical devices adalah teknik gaya bahasa untuk membujuk atau memberi penekanan, seperti antithesis (pertentangan seimbang), anaphora (pengulangan awal), rhetorical question, dan tricolon (tiga unsur berangkai).', ['Antithesis: kontras seimbang | Anaphora: pengulangan awal frasa', 'Rhetorical question: pertanyaan retoris | Tricolon: rangkaian tiga unsur', 'Gunakan secara terukur agar tidak berlebihan'], 'Memakai pertanyaan retoris yang justru membingungkan pendengar karena tidak jelas jawabannya.', 'We need clarity, empathy, and accountability.', 'Kita membutuhkan kejelasan, empati, dan akuntabilitas.', 'Anaphora can build rhythm and emotional emphasis.', 'Anafora dapat membangun ritme dan penekanan emosional.'],
+      ['14.11', 'Figurative Language Analysis', 'Menganalisis bahasa kiasan berarti menafsirkan bagaimana metafora, citra, atau simbol memengaruhi makna, emosi, dan sikap penulis terhadap subjek.', ['Identifikasi citra atau metafora yang digunakan', 'Hubungkan dengan sikap dan tujuan penulis', 'Hindari tafsir kaku maupun spekulasi liar'], 'Menyebut nama majas saja tanpa menjelaskan efeknya terhadap makna teks.', 'The metaphor frames innovation as a shared journey.', 'Metafora tersebut membingkai inovasi sebagai perjalanan bersama.', 'Imagery reinforces the speaker’s sense of urgency.', 'Citraan memperkuat rasa urgensi pembicara.'],
+      ['14.12', 'Language and Cultural Differences', 'Perbedaan budaya memengaruhi gaya komunikasi high-context vs low-context, cara menolak atau berbeda pendapat, norma kesopanan, dan isyarat non-verbal.', ['High-context (konteks implisit/relasi) vs Low-context (eksplisit/langsung)', 'Penolakan dan kritik dikemas berbeda antarbudaya', 'Kepekaan budaya mencegah salah paham'], 'Menilai gaya komunikasi budaya lain semata-mata berdasarkan norma budaya sendiri.', 'Low-context styles favor explicitness, while high-context styles rely more on shared cues.', 'Gaya konteks rendah mengutamakan keeksplisitan, sedangkan konteks tinggi lebih mengandalkan isyarat bersama.', 'Politeness norms vary across social and cultural settings.', 'Norma kesopanan berbeda lintas latar sosial dan budaya.'],
+      ['14.13', 'Advanced Argumentation', 'Argumentasi tingkat lanjut menelaah premis, membedakan korelasi dari kausalitas, mengantisipasi keberatan, dan mengkalibrasi tingkat kepastian klaim.', ['Periksa premis dan perbedaan korelasi vs kausalitas', 'Kalibrasi kepastian klaim sesuai kekuatan bukti', 'Tanggapi keberatan secara sistematis'], 'Menyimpulkan hubungan sebab-akibat semata dari dua variabel yang berkorelasi.', 'Correlation alone does not prove a causal link.', 'Korelasi saja tidak membuktikan hubungan kausal.', 'Calibrating claims strengthens intellectual credibility.', 'Mengkalibrasi klaim memperkuat kredibilitas intelektual.'],
+      ['14.14', 'Professional Communication', 'Komunikasi profesional yang efektif memadukan kejelasan, empati, keringkasan, dan orientasi hasil dalam rapat, pembaruan status, maupun koordinasi lintas fungsi.', ['Ringkas, jelas, empatik, dan berorientasi tindakan', 'Sesuaikan detail dengan kebutuhan penerima pesan', 'Pastikan tindak lanjut disepakati bersama'], 'Mengirim pesan panjang berbelit tanpa kejelasan inti atau langkah berikutnya.', 'Here is a brief update on milestones and next steps.', 'Berikut pembaruan singkat mengenai capaian utama dan langkah berikutnya.', 'Clear expectations reduce rework across teams.', 'Ekspektasi yang jelas mengurangi pengerjaan ulang antartim.']
+    ]
+  },
+  {
+    number: 15, title: 'Mastery and Real-World English', shortTitle: 'Mastery C1–C2',
+    levelTag: 'C2', cefrGroup: 'C1–C2', levelLabel: 'C1–C2 Advanced',
+    goal: 'Mencapai kefasihan, keluwesan, keakuratan, dan ketajaman berpikir dalam berbagai situasi nyata kompleks pada standar CEFR C1–C2.',
+    subs: [
+      ['15.1', 'Fluent Conversation', 'Kefasihan percakapan tampak dari kemampuan menjaga alur dialog, beralih topik secara mulus, serta melakukan klarifikasi atau parafrasa saat dibutuhkan tanpa kehilangan ritme.', ['Jaga kelancaran dan keterlibatan dialog', 'Transisikan topik secara alami', 'Parafrasa atau klarifikasi bila ada ambiguitas'], 'Terhenti terlalu lama mencari satu kata sulit padahal dapat diparafrasakan dengan lancar.', 'To put it another way, we are prioritizing reliability first.', 'Dengan kata lain, kami memprioritaskan keandalan terlebih dahulu.', 'Speaking of timelines, when do you expect sign-off?', 'Ngomong-ngomong soal jadwal, kapan Anda memperkirakan persetujuan?'],
+      ['15.2', 'Native-Like Listening Comprehension', 'Pemahaman menyimak tingkat lanjut mencakup menangkap ucapan cepat, perubahan nada, ironi, idiom, dan variasi aksen secara alami dalam konteks.', ['Tangkap nuansa nada, penekanan, dan makna tersirat', 'Pahami idiom serta ucapan berangkai dalam tempo wajar', 'Gunakan konteks wacana untuk menyaring detail'], 'Mengandalkan terjemahan mental kata per kata saat menyimak percakapan cepat.', 'Tone shifts often signal irony before the literal words do.', 'Pergeseran nada sering menandakan ironi sebelum kata harfiahnya muncul.', 'Following discourse markers helps track complex arguments.', 'Mengikuti penanda wacana membantu melacak argumen yang kompleks.'],
+      ['15.3', 'Advanced Speaking Fluency', 'Kelancaran berbicara tingkat lanjut memungkinkan penguraian gagasan abstrak dengan variasi struktur kalimat dan pilihan kosakata yang presisi.', ['Uraikan konsep abstrak secara runtut dan variatif', 'Gunakan diksi yang akurat sesuai nuansa', 'Pertahankan struktur meski membahas topik kompleks'], 'Mengulang pola kalimat sederhana yang sama saat menjelaskan ide yang bernuansa.', 'Balancing innovation with risk management remains a core challenge.', 'Menyeimbangkan inovasi dengan manajemen risiko tetap menjadi tantangan inti.', 'We can break this down into structural and operational factors.', 'Kita dapat menguraikan ini menjadi faktor struktural dan operasional.'],
+      ['15.4', 'Advanced Pronunciation', 'Pelafalan tingkat lanjut mempertahankan artikulasi yang jelas, tekanan kata/kalimat yang tepat, serta intonasi fungsional secara konsisten bahkan saat berbicara panjang.', ['Konsisten pada artikulasi, stress, dan intonasi', 'Sesuaikan intonasi dengan fungsi komunikatif', 'Jaga kejelasan tanpa kehilangan kewajaran'], 'Mengendurkan artikulasi secara berlebihan hingga kata-kata penting kabur.', 'Clear stress and intonation guide listeners through long turns.', 'Tekanan dan intonasi yang jelas memandu pendengar sepanjang giliran bicara.', 'Deliberate pacing enhances clarity in complex explanations.', 'Tempo yang terukur meningkatkan kejelasan pada penjelasan rumit.'],
+      ['15.5', 'Academic Discussions', 'Diskusi akademik menuntut pengujian asumsi, pengaitan bukti atau kerangka teori, serta tanggapan analitis terhadap argumen peserta lain.', ['Uji asumsi dan kaitkan dengan bukti atau teori', 'Bangun atas gagasan sebelumnya atau ajukan kritik beralasan', 'Gunakan bahasa yang tepat dan terukur'], 'Memberikan opini umum tanpa mengaitkannya dengan bukti, kerangka konsep, atau implikasi.', 'That model assumes constant demand, which may not hold here.', 'Model tersebut mengasumsikan permintaan konstan, yang mungkin tidak berlaku di sini.', 'Building on that point, how do we account for selection bias?', 'Melanjutkan poin tersebut, bagaimana kita memperhitungkan bias seleksi?'],
+      ['15.6', 'Professional Meetings', 'Mengelola rapat profesional mencakup menjaga agenda, merangkum keputusan yang dicapai, serta menetapkan action items dengan penanggung jawab dan tenggat yang jelas.', ['Jaga fokus agenda dan waktu', 'Simpulkan keputusan bersama secara eksplisit', 'Tetapkan action items, pemilik tugas, dan tenggat'], 'Menutup rapat tanpa kejelasan siapa mengerjakan apa dan kapan selesai.', 'Let’s recap the decisions we reached today.', 'Mari kita rangkum keputusan yang kita capai hari ini.', 'Maya will follow up with the vendor by Thursday.', 'Maya akan menindaklanjuti dengan vendor paling lambat Kamis.'],
+      ['15.7', 'Business Negotiations', 'Negosiasi bisnis menyeimbangkan kepentingan utama dengan solusi win-win, syarat timbal balik (conditional trade-offs), serta konfirmasi kesepakatan yang jelas.', ['Pahami kepentingan inti dan batasan kedua pihak', 'Gunakan syarat timbal balik ("If you can..., we can...")', 'Pastikan seluruh poin kesepakatan tertulis jelas'], 'Bersikeras pada posisi kaku tanpa mencari syarat timbal balik yang saling menguntungkan.', 'If you can extend the delivery window, we can commit to a larger volume.', 'Jika Anda dapat memperpanjang jendela pengiriman, kami dapat berkomitmen pada volume lebih besar.', 'Let’s confirm those terms before drafting the agreement.', 'Mari kita konfirmasi ketentuan tersebut sebelum menyusun perjanjian.'],
+      ['15.8', 'Advanced Presentations', 'Presentasi tingkat lanjut merangkai narasi kompleks secara meyakinkan dan menangani sesi tanya jawab dengan tenang, jujur, serta terstruktur.', ['Bangun narasi yang koheren dari masalah ke solusi', 'Hadapi Q&A dengan tenang dan terfokus', 'Akui bila suatu data perlu diverifikasi lanjutan'], 'Menjawab pertanyaan sulit dengan defensif atau mengarang jawaban yang tidak pasti.', 'That is a great question; let me address the immediate impact first.', 'Itu pertanyaan yang bagus; izinkan saya membahas dampak langsungnya terlebih dahulu.', 'I will verify that exact figure and share it after the session.', 'Saya akan memverifikasi angka pastinya dan membagikannya setelah sesi.'],
+      ['15.9', 'Critical Thinking in English', 'Berpikir kritis dalam bahasa Inggris mencakup mengevaluasi kekuatan argumen, mengenali logical fallacies (kesalahan logika), serta menimbang trade-off secara rasional.', ['Kenali fallacy (false dilemma, ad hominem, hasty generalization)', 'Timbang trade-off antara manfaat dan biaya/risiko', 'Berargumen dengan kejelasan logis'], 'Terjebak pada pilihan dikotomis palsu (false dilemma) seolah hanya ada dua ekstrem.', 'Framing this as an all-or-nothing choice overlooks middle-ground options.', 'Membingkai ini sebagai pilihan serba atau tidak sama sekali mengabaikan opsi jalan tengah.', 'Every design choice involves trade-offs.', 'Setiap pilihan desain melibatkan trade-off.'],
+      ['15.10', 'Spontaneous Speaking', 'Berbicara spontan tanpa naskah menjadi terstruktur dengan kerangka cepat (misalnya posisi langsung -> dua alasan -> contoh -> simpulan singkat).', ['Gunakan kerangka singkat agar tetap terarah', 'Hindari berputar-putar tanpa titik fokus', 'Manfaatkan jeda singkat untuk merangkai kalimat'], 'Berbicara tanpa kerangka sehingga alur melantur dan kehilangan poin utama.', 'My immediate take is that simplicity wins in user onboarding.', 'Tanggapan langsung saya adalah kesederhanaan unggul dalam orientasi pengguna.', 'Specifically, fewer steps reduce drop-off early on.', 'Secara spesifik, langkah yang lebih sedikit mengurangi penghentian sejak awal.'],
+      ['15.11', 'Understanding Humor and Sarcasm', 'Memahami humor, permainan kata (wordplay), dan sarkasme bergantung pada konteks, nada suara, dan ketidaksesuaian antara ucapan dan situasi nyata.', ['Perhatikan kontras antara kata dan konteks/nada', 'Kenali wordplay dan ironi situasional', 'Pahami maksud sosial di balik humor'], 'Menangkap sarkasme secara harfiah sehingga salah memahami maksud pembicara.', '"Oh, fantastic—another Monday morning delay," she said dryly.', '"Oh, luar biasa—penundaan Senin pagi lagi," katanya dengan nada datar menyindir.', 'Humor often relies on an unexpected twist in meaning.', 'Humor sering bertumpu pada belokan makna yang tak terduga.'],
+      ['15.12', 'Understanding Cultural Expressions', 'Ungkapan berakar budaya dan metafora kolektif mencerminkan sejarah, kebiasaan, atau nilai masyarakat tertentu sehingga perlu dipahami dalam konteksnya.', ['Pahami latar budaya di balik metafora/ungkapan', 'Hindari asumsi makna yang sama persis lintas budaya', 'Gunakan secara tepat sesuai situasi'], 'Memakai ungkapan berakar budaya tertentu tanpa memahami konotasi sosialnya.', 'Cultural metaphors carry shared histories that shape everyday speech.', 'Metafora budaya membawa sejarah bersama yang membentuk tuturan sehari-hari.', 'Context clarifies when an expression is meant figuratively.', 'Konteks memperjelas kapan suatu ungkapan dimaksudkan secara kiasan.'],
+      ['15.13', 'Literary Analysis', 'Analisis sastra mengkaji tema, sudut pandang (point of view), karakterisasi, simbolisme, ironi, dan gaya bahasa untuk menafsirkan makna karya secara mendalam.', ['Telaah tema, sudut pandang, karakterisasi, simbol, dan gaya', 'Dukung interpretasi dengan kutipan atau detail teks', 'Pertimbangkan berlapisnya makna'], 'Menjadikan plot semata sebagai analisis tanpa mengkaji makna simbolis, sudut pandang, atau gaya bahasa.', 'The recurring motif of winter mirrors the protagonist’s isolation.', 'Motif musim dingin yang berulang mencerminkan keterasingan tokoh utama.', 'An unreliable narrator invites readers to question surface claims.', 'Narator yang kurang dapat diandalkan mengajak pembaca mempertanyakan klaim di permukaan.'],
+      ['15.14', 'Advanced Debate', 'Debat tingkat lanjut membangun sintesis, membongkar premis dasar lawan, dan membingkai dampak utama secara tajam dan terukur.', ['Uji dan bongkar premis inti lawan', 'Bangun sintesis atau kerangka prioritas yang lebih kuat', 'Tekankan dampak terbesar bagi pemangku kepentingan'], 'Menyerang detail kecil sambil membiarkan premis utama lawan tetap utuh.', 'Even if we grant that premise, the long-term cost outweighs the gain.', 'Bahkan jika kita menerima premis itu, biaya jangka panjangnya lebih besar daripada manfaatnya.', 'The central issue comes down to public trust and accountability.', 'Inti persoalannya bermuara pada kepercayaan publik dan akuntabilitas.'],
+      ['15.15', 'CEFR C1–C2 Mastery', 'Penguasaan tingkat CEFR C1–C2 ditandai oleh kefasihan, ketepatan, ketajaman analisis, dan keluwesan penuh dalam konteks sosial, akademik, maupun profesional yang kompleks.', ['Padukan akurasi gramatikal, kedalaman kosakata, dan keluwesan', 'Sesuaikan diri dengan audiens dan tuntutan situasi secara mulus', 'Terus asah refleksi dan presisi komunikasi'], 'Merasa "selesai belajar" sehingga mengabaikan ketepatan nuansa pada konteks lanjutan.', 'True mastery shows in clarity under complexity and adaptability across contexts.', 'Penguasaan sejati tampak pada kejelasan di tengah kerumitan dan kemampuan beradaptasi lintas konteks.', 'Articulate, empathetic communication bridges diverse perspectives.', 'Komunikasi yang artikulatif dan berempati menjembatani beragam sudut pandang.']
+    ]
+  }
+];
+
+function buildChapter(raw) {
+  const subchapters = raw.subs.map(([code, title, concept, rules, pitfall, en1, id1, en2, id2], idx) => ({
+    id: `ch${raw.number}-s${idx + 1}`,
+    code,
+    title,
+    concept,
+    formulaOrRules: rules,
+    commonPitfall: pitfall,
+    examples: [
+      { en: en1, id: id1 },
+      { en: en2, id: id2 }
+    ]
+  }));
+
+  const firstSub = subchapters[0];
+  const sampleWords = firstSub.examples[0].en.replace(/[.?!]/g, '').split(/\s+/);
+  const scrambledWords = [...sampleWords].reverse();
+
+  return {
+    id: `chapter-${raw.number}`,
+    number: raw.number,
+    title: raw.title,
+    shortTitle: raw.shortTitle,
+    levelTag: raw.levelTag,
+    cefrGroup: raw.cefrGroup,
+    levelLabel: raw.levelLabel,
+    goal: raw.goal,
+    subchapters,
+    quiz: {
+      mcq: [
+        {
+          question: `Pada Bab ${raw.number} (${raw.title}), manakah contoh kalimat yang paling selaras dengan tujuan "${raw.goal}"?`,
+          options: [
+            firstSub.examples[0].en,
+            'Kalimat tidak lengkap tanpa subjek maupun predikat yang jelas.',
+            'Ungkapan dengan kesalahan struktur yang bertentangan dengan kaidah bab.'
+          ],
+          answerIndex: 0,
+          explanation: `Kalimat "${firstSub.examples[0].en}" (${firstSub.examples[0].id}) mencontohkan penerapan tepat pada sub-bab ${firstSub.code} ${firstSub.title}.`
+        }
+      ],
+      sentenceBuilder: {
+        promptId: `Susun kalimat contoh (${firstSub.code}): "${firstSub.examples[0].id}"`,
+        words: scrambledWords,
+        targetEn: firstSub.examples[0].en.replace(/[.?!]/g, '')
+      }
+    }
+  };
+}
+
+const outDir = path.resolve('js/data');
+fs.mkdirSync(outDir, { recursive: true });
+
+const groups = [
+  { file: 'level-a1.js', exportName: 'LEVEL_A1_CHAPTERS', filter: (c) => c.number <= 3 },
+  { file: 'level-a2.js', exportName: 'LEVEL_A2_CHAPTERS', filter: (c) => c.number >= 4 && c.number <= 6 },
+  { file: 'level-b1.js', exportName: 'LEVEL_B1_CHAPTERS', filter: (c) => c.number >= 7 && c.number <= 9 },
+  { file: 'level-b2.js', exportName: 'LEVEL_B2_CHAPTERS', filter: (c) => c.number >= 10 && c.number <= 12 },
+  { file: 'level-c1-c2.js', exportName: 'LEVEL_C1_C2_CHAPTERS', filter: (c) => c.number >= 13 }
+];
+
+const builtChapters = RAW_OUTLINE.map(buildChapter);
+
+for (const g of groups) {
+  const items = builtChapters.filter(g.filter);
+  const content = `export const ${g.exportName} = ${JSON.stringify(items, null, 2)};\n`;
+  fs.writeFileSync(path.join(outDir, g.file), content, 'utf8');
+}
+
+const indexContent = `import { LEVEL_A1_CHAPTERS } from './level-a1.js';
+import { LEVEL_A2_CHAPTERS } from './level-a2.js';
+import { LEVEL_B1_CHAPTERS } from './level-b1.js';
+import { LEVEL_B2_CHAPTERS } from './level-b2.js';
+import { LEVEL_C1_C2_CHAPTERS } from './level-c1-c2.js';
+
+export const CURRICULUM_DATA = [
+  ...LEVEL_A1_CHAPTERS,
+  ...LEVEL_A2_CHAPTERS,
+  ...LEVEL_B1_CHAPTERS,
+  ...LEVEL_B2_CHAPTERS,
+  ...LEVEL_C1_C2_CHAPTERS
+];
+`;
+
+fs.writeFileSync(path.join(outDir, 'index.js'), indexContent, 'utf8');
+console.log(`Berhasil membuat ${builtChapters.length} bab dan ${builtChapters.reduce((acc, c) => acc + c.subchapters.length, 0)} sub-bab.`);
+import { CURRICULUM_DATA } from './data/index.js';
+import { getThematicSVG } from './svg-illustrations.js';
+
+const STORAGE_KEY = 'ztm_15_chapters_cefr_v1';
+
+function loadCompletedSafe() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_err) {
+    return [];
+  }
+}
+
+function saveCompletedSafe(list) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch (_err) {
+    // Abaikan bila penyimpanan lokal diblokir browser
+  }
+}
+
+const appState = {
+  chapterIdx: 0,
+  pageIdx: 0,
+  completed: loadCompletedSafe(),
+  mcqChoice: {},
+  builtTokens: []
+};
+
+function speakEnUS(text) {
+  try {
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new window.SpeechSynthesisUtterance(String(text || ''));
+    utter.lang = 'en-US';
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  } catch (_err) {
+    // Penanganan aman jika TTS tidak tersedia
+  }
+}
+
+function bindParallax() {
+  window.addEventListener('mousemove', (evt) => {
+    const dx = (evt.clientX / Math.max(window.innerWidth, 1) - 0.5) * 32;
+    const dy = (evt.clientY / Math.max(window.innerHeight, 1) - 0.5) * 32;
+    document.querySelectorAll('[data-depth]').forEach((node) => {
+      const depth = Number(node.getAttribute('data-depth') || '0.03');
+      node.style.transform = `translate3d(${(dx * depth * 10).toFixed(1)}px, ${(dy * depth * 10).toFixed(1)}px, 0)`;
+    });
+  });
+}
+
+function getPagesForChapter(chapter) {
+  const list = chapter.subchapters.map((sub) => ({ kind: 'lesson', payload: sub }));
+  list.push({ kind: 'practice', payload: chapter.quiz });
+  return list;
+}
+
+function renderProgress() {
+  const total = CURRICULUM_DATA.length;
+  const done = appState.completed.filter((id) => CURRICULUM_DATA.some((c) => c.id === id)).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+  const pctEl = document.getElementById('global-pct');
+  const barEl = document.getElementById('global-bar');
+  const gridEl = document.getElementById('cefr-breakdown');
+
+  if (pctEl) pctEl.textContent = `${pct}% (${done}/${total})`;
+  if (barEl) barEl.style.width = `${pct}%`;
+
+  if (gridEl) {
+    const groups = ['A1', 'A2', 'B1–B2', 'B2', 'C1–C2'];
+    gridEl.innerHTML = groups.map((grp) => {
+      const chaps = CURRICULUM_DATA.filter((c) => c.cefrGroup === grp);
+      const finished = chaps.filter((c) => appState.completed.includes(c.id)).length;
+      const gp = chaps.length > 0 ? Math.round((finished / chaps.length) * 100) : 0;
+      return `<div><strong>${grp}</strong><br/>${gp}%</div>`;
+    }).join('');
+  }
+}
+
+function renderChapterNav() {
+  const nav = document.getElementById('chapter-list');
+  if (!nav) return;
+
+  nav.innerHTML = CURRICULUM_DATA.map((chap, idx) => {
+    const isActive = idx === appState.chapterIdx;
+    const isDone = appState.completed.includes(chap.id);
+    return `
+      <button type="button"
+        class="chapter-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}"
+        data-cidx="${idx}">
+        <span>Bab ${chap.number}: ${chap.shortTitle}</span>
+        <span class="chap-tag">${isDone ? '✓' : chap.levelTag}</span>
+      </button>
+    `;
+  }).join('');
+
+  nav.querySelectorAll('.chapter-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      appState.chapterIdx = Number(btn.getAttribute('data-cidx'));
+      appState.pageIdx = 0;
+      appState.builtTokens = [];
+      document.getElementById('sidebar')?.classList.remove('open');
+      renderAll();
+    });
+  });
+}
+
+function renderLesson(stage, sub) {
+  stage.innerHTML = `
+    <div>
+      <h3 class="sub-heading">${sub.code} ${sub.title}</h3>
+      <p class="sub-concept">${sub.concept}</p>
+    </div>
+
+    <div class="two-col">
+      <div class="panel-box">
+        <span class="panel-label">Rumus, Pola & Poin Penting</span>
+        <ul class="rule-list">
+          ${sub.formulaOrRules.map((item) => `<li>${item}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="pitfall-box">
+        <span class="panel-label">Catatan Jebakan Umum</span>
+        <p class="sub-concept">${sub.commonPitfall}</p>
+      </div>
+    </div>
+
+    <div>
+      <span class="panel-label">Contoh Kalimat (EN + ID) & Audio (en-US)</span>
+      <div class="examples-wrap">
+        ${sub.examples.map((ex, i) => `
+          <div class="example-card">
+            <div>
+              <p class="ex-en">${ex.en}</p>
+              <p class="ex-id">${ex.id}</p>
+            </div>
+            <button type="button" class="btn-audio" data-ex="${i}">🔊 Dengarkan</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  stage.querySelectorAll('.btn-audio').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-ex'));
+      const targetEx = sub.examples[idx];
+      if (targetEx) speakEnUS(targetEx.en);
+    });
+  });
+}
+
+function renderPractice(stage, chapter, quiz) {
+  const q = quiz.mcq[0];
+  const chosen = appState.mcqChoice[chapter.id];
+  const sb = quiz.sentenceBuilder;
+
+  stage.innerHTML = `
+    <div>
+      <h3 class="sub-heading">Latihan Interaktif — Bab ${chapter.number}: ${chapter.title}</h3>
+      <p class="sub-concept">Tujuan Bab: ${chapter.goal}</p>
+    </div>
+
+    <div class="two-col">
+      <div class="panel-box">
+        <span class="panel-label">Pilihan Ganda</span>
+        <p class="ex-en" style="margin-bottom:0.4rem;">${q.question}</p>
+        <div style="display:flex; flex-direction:column; gap:0.32rem;">
+          ${q.options.map((opt, idx) => {
+            const activeStyle = chosen === idx ? 'border-color: var(--accent); background: rgba(56,189,248,0.22);' : '';
+            return `<button type="button" class="btn-pager mcq-btn" data-oidx="${idx}" style="text-align:left; ${activeStyle}">${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+          }).join('')}
+        </div>
+        ${chosen !== undefined ? `
+          <p class="ex-id" style="margin-top:0.45rem; color:${chosen === q.answerIndex ? '#6ee7b7' : '#fca5a5'};">
+            ${chosen === q.answerIndex ? '✓ Jawaban tepat.' : '✗ Kurang tepat.'} ${q.explanation}
+          </p>
+        ` : ''}
+      </div>
+
+      <div class="panel-box">
+        <span class="panel-label">Susun Kalimat</span>
+        <p class="ex-id" style="margin-bottom:0.35rem;">${sb.promptId}</p>
+        <div class="word-slot">${appState.builtTokens.join(' ') || 'Pilih kata di bawah untuk menyusun kalimat'}</div>
+        <div class="word-pool">
+          ${sb.words.map((w) => `<button type="button" class="pnum-btn token-btn" data-tok="${w}">${w}</button>`).join('')}
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          <button type="button" id="btn-reset-tokens" class="btn-pager">Ulang</button>
+          <button type="button" id="btn-check-tokens" class="btn-pager btn-primary">Cek Kalimat</button>
+        </div>
+        <p id="token-msg" class="ex-id" style="margin-top:0.4rem;"></p>
+      </div>
+    </div>
+  `;
+
+  stage.querySelectorAll('.mcq-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      appState.mcqChoice[chapter.id] = Number(btn.getAttribute('data-oidx'));
+      renderStage();
+    });
+  });
+
+  stage.querySelectorAll('.token-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      appState.builtTokens.push(btn.getAttribute('data-tok') || '');
+      renderStage();
+    });
+  });
+
+  document.getElementById('btn-reset-tokens')?.addEventListener('click', () => {
+    appState.builtTokens = [];
+    renderStage();
+  });
+
+  document.getElementById('btn-check-tokens')?.addEventListener('click', () => {
+    const msg = document.getElementById('token-msg');
+    if (!msg) return;
+    const joined = appState.builtTokens.join(' ').trim();
+    if (joined.toLowerCase() === sb.targetEn.toLowerCase()) {
+      msg.style.color = '#6ee7b7';
+      msg.textContent = `✓ Susunan tepat: "${sb.targetEn}"`;
+      speakEnUS(sb.targetEn);
+    } else {
+      msg.style.color = '#fca5a5';
+      msg.textContent = `✗ Susunan belum tepat. Target: "${sb.targetEn}"`;
+    }
+  });
+}
+
+function renderPager(totalPages) {
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  const numWrap = document.getElementById('page-nums');
+
+  if (prevBtn) {
+    prevBtn.disabled = appState.chapterIdx === 0 && appState.pageIdx === 0;
+  }
+  if (nextBtn) {
+    nextBtn.disabled = appState.chapterIdx === CURRICULUM_DATA.length - 1 && appState.pageIdx === totalPages - 1;
+  }
+  if (numWrap) {
+    numWrap.innerHTML = Array.from({ length: totalPages }, (_v, i) => `
+      <button type="button" class="pnum-btn ${i === appState.pageIdx ? 'active' : ''}" data-pidx="${i}">${i + 1}</button>
+    `).join('');
+
+    numWrap.querySelectorAll('.pnum-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        appState.pageIdx = Number(btn.getAttribute('data-pidx'));
+        appState.builtTokens = [];
+        renderStage();
+      });
+    });
+  }
+}
+
+function renderStage() {
+  const chapter = CURRICULUM_DATA[appState.chapterIdx];
+  if (!chapter) return;
+
+  const pages = getPagesForChapter(chapter);
+  const current = pages[appState.pageIdx] || pages[0];
+
+  const pillEl = document.getElementById('active-level-pill');
+  const titleEl = document.getElementById('active-chapter-title');
+  const statusEl = document.getElementById('page-status');
+  const svgEl = document.getElementById('svg-stage');
+  const doneBtn = document.getElementById('btn-complete');
+  const stage = document.getElementById('stage-card');
+
+  if (pillEl) pillEl.textContent = chapter.levelLabel;
+  if (titleEl) titleEl.textContent = `Bab ${chapter.number}: ${chapter.title}`;
+  if (statusEl) statusEl.textContent = `Halaman ${appState.pageIdx + 1} dari ${pages.length}`;
+  if (svgEl) svgEl.innerHTML = getThematicSVG(chapter.number, appState.pageIdx + 1);
+
+  if (doneBtn) {
+    const isDone = appState.completed.includes(chapter.id);
+    doneBtn.textContent = isDone ? '✓ Bab Selesai' : 'Tandai Bab Selesai';
+    doneBtn.classList.toggle('done', isDone);
+  }
+
+  if (stage) {
+    if (current.kind === 'lesson') {
+      renderLesson(stage, current.payload);
+    } else {
+      renderPractice(stage, chapter, current.payload);
+    }
+  }
+
+  renderPager(pages.length);
+}
+
+function renderAll() {
+  renderProgress();
+  renderChapterNav();
+  renderStage();
+}
+
+document.getElementById('btn-prev')?.addEventListener('click', () => {
+  if (appState.pageIdx > 0) {
+    appState.pageIdx -= 1;
+  } else if (appState.chapterIdx > 0) {
+    appState.chapterIdx -= 1;
+    appState.pageIdx = getPagesForChapter(CURRICULUM_DATA[appState.chapterIdx]).length - 1;
+  }
+  appState.builtTokens = [];
+  renderAll();
+});
+
+document.getElementById('btn-next')?.addEventListener('click', () => {
+  const total = getPagesForChapter(CURRICULUM_DATA[appState.chapterIdx]).length;
+  if (appState.pageIdx < total - 1) {
+    appState.pageIdx += 1;
+  } else if (appState.chapterIdx < CURRICULUM_DATA.length - 1) {
+    appState.chapterIdx += 1;
+    appState.pageIdx = 0;
+  }
+  appState.builtTokens = [];
+  renderAll();
+});
+
+document.getElementById('btn-complete')?.addEventListener('click', () => {
+  const chap = CURRICULUM_DATA[appState.chapterIdx];
+  if (!chap) return;
+  if (appState.completed.includes(chap.id)) {
+    appState.completed = appState.completed.filter((id) => id !== chap.id);
+  } else {
+    appState.completed.push(chap.id);
+  }
+  saveCompletedSafe(appState.completed);
+  renderAll();
+});
+
+document.getElementById('btn-menu')?.addEventListener('click', () => {
+  document.getElementById('sidebar')?.classList.toggle('open');
+});
+
+document.getElementById('btn-reset')?.addEventListener('click', () => {
+  document.getElementById('reset-modal')?.classList.remove('hidden');
+});
+
+document.getElementById('btn-cancel-reset')?.addEventListener('click', () => {
+  document.getElementById('reset-modal')?.classList.add('hidden');
+});
+
+document.getElementById('btn-confirm-reset')?.addEventListener('click', () => {
+  appState.completed = [];
+  appState.mcqChoice = {};
+  appState.builtTokens = [];
+  saveCompletedSafe([]);
+  document.getElementById('reset-modal')?.classList.add('hidden');
+  renderAll();
+});
+
+bindParallax();
+renderAll();
